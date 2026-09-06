@@ -62,7 +62,7 @@ namespace FSO.LotView.Components
 
                 if (value != oldValue)
                 {
-                    blueprint?.SM64?.UpdateObject(this);
+                    blueprint?.Platformer?.UpdateObject(this);
                 }
             }
         }
@@ -122,7 +122,7 @@ namespace FSO.LotView.Components
                 OnPositionChanged();
                 _WorldDirty = true;
 
-                blueprint?.SM64?.UpdateObject(this);
+                blueprint?.Platformer?.UpdateObject(this);
             }
         }
 

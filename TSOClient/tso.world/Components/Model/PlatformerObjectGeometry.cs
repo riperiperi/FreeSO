@@ -3,14 +3,14 @@ using System.Collections.Generic;
 
 namespace FSO.LotView.Components.Model
 {
-    internal struct SM64ObjectGeometry4C
+    internal struct PlatformerObjectGeometry4C
     {
         public Vector3 Tl;
         public Vector3 Tr;
         public Vector3 Br;
         public Vector3 Bl;
 
-        public SM64ObjectGeometry4C(Vector3 tl, Vector3 tr, Vector3 br, Vector3 bl)
+        public PlatformerObjectGeometry4C(Vector3 tl, Vector3 tr, Vector3 br, Vector3 bl)
         {
             var p5 = new Vector3(0.5f, 0, 0.5f);
             Tl = tl - p5;
@@ -20,78 +20,78 @@ namespace FSO.LotView.Components.Model
         }
     }
 
-    internal class SM64ObjectGeometryObj
+    internal class PlatformerObjectGeometryObj
     {
-        public SM64ObjectGeometry4C[] Boxes;
+        public PlatformerObjectGeometry4C[] Boxes;
 
-        public SM64ObjectGeometryObj(SM64ObjectGeometry4C[] boxes)
+        public PlatformerObjectGeometryObj(PlatformerObjectGeometry4C[] boxes)
         {
             Boxes = boxes;
         }
     }
 
-    internal class SM64ObjectGeometry
+    internal class PlatformerObjectGeometry
     {
-        private static SM64ObjectGeometryObj NonSolid = new SM64ObjectGeometryObj(
-            new SM64ObjectGeometry4C[] { 
+        private static PlatformerObjectGeometryObj NonSolid = new PlatformerObjectGeometryObj(
+            new PlatformerObjectGeometry4C[] { 
                 
             }
         );
 
-        private static SM64ObjectGeometryObj GenStairsGeo(float baseHeight)
+        private static PlatformerObjectGeometryObj GenStairsGeo(float baseHeight)
         {
             int steps = 6;
             float stepSize = 1f / steps;
 
-            var entries = new SM64ObjectGeometry4C[steps];
+            var entries = new PlatformerObjectGeometry4C[steps];
 
             for (int i = 0; i < steps; i++)
             {
                 float step = i * stepSize;
                 float step1 = (i + 1) * stepSize;
                 float s0 = (baseHeight + 0.25f * step1) * 2.95f;
-                entries[i] = new SM64ObjectGeometry4C(new Vector3(0, s0, 1f - step), new Vector3(1, s0, 1f - step), new Vector3(1, s0, 1 - step1), new Vector3(0, s0, 1 - step1));
+                entries[i] = new PlatformerObjectGeometry4C(new Vector3(0, s0, 1f - step), new Vector3(1, s0, 1f - step), new Vector3(1, s0, 1 - step1), new Vector3(0, s0, 1 - step1));
             }
 
-            return new SM64ObjectGeometryObj(entries);
+            return new PlatformerObjectGeometryObj(entries);
         }
 
-        private static SM64ObjectGeometryObj StairLowAdv = GenStairsGeo(0f);
-        private static SM64ObjectGeometryObj StairMiddleLowAdv = GenStairsGeo(0.25f);
-        private static SM64ObjectGeometryObj StairMiddleHiAdv = GenStairsGeo(0.5f);
-        private static SM64ObjectGeometryObj StairHiAdv = GenStairsGeo(0.75f);
+        private static PlatformerObjectGeometryObj StairLowAdv = GenStairsGeo(0f);
+        private static PlatformerObjectGeometryObj StairMiddleLowAdv = GenStairsGeo(0.25f);
+        private static PlatformerObjectGeometryObj StairMiddleHiAdv = GenStairsGeo(0.5f);
+        private static PlatformerObjectGeometryObj StairHiAdv = GenStairsGeo(0.75f);
 
-        private static SM64ObjectGeometryObj StairLow = new SM64ObjectGeometryObj(
-            new SM64ObjectGeometry4C[] { 
-                new SM64ObjectGeometry4C(new Vector3(0, 0, 1), new Vector3(1, 0, 1), new Vector3(1, 2.95f * 0.25f, 0), new Vector3(0, 2.95f * 0.25f, 0))
+        private static PlatformerObjectGeometryObj StairLow = new PlatformerObjectGeometryObj(
+            new PlatformerObjectGeometry4C[] { 
+                new PlatformerObjectGeometry4C(new Vector3(0, 0, 1), new Vector3(1, 0, 1), new Vector3(1, 2.95f * 0.25f, 0), new Vector3(0, 2.95f * 0.25f, 0))
             }
         );
 
-        private static SM64ObjectGeometryObj StairMiddleLow = new SM64ObjectGeometryObj(
-            new SM64ObjectGeometry4C[] {
-                new SM64ObjectGeometry4C(new Vector3(0, 2.95f * 0.25f, 1), new Vector3(1, 2.95f * 0.25f, 1), new Vector3(1, 2.95f * 0.5f, 0), new Vector3(0, 2.95f * 0.5f, 0))
+        private static PlatformerObjectGeometryObj StairMiddleLow = new PlatformerObjectGeometryObj(
+            new PlatformerObjectGeometry4C[] {
+                new PlatformerObjectGeometry4C(new Vector3(0, 2.95f * 0.25f, 1), new Vector3(1, 2.95f * 0.25f, 1), new Vector3(1, 2.95f * 0.5f, 0), new Vector3(0, 2.95f * 0.5f, 0))
             }
         );
 
-        private static SM64ObjectGeometryObj StairMiddleHi = new SM64ObjectGeometryObj(
-            new SM64ObjectGeometry4C[] {
-                new SM64ObjectGeometry4C(new Vector3(0, 2.95f * 0.5f, 1), new Vector3(1, 2.95f * 0.5f, 1), new Vector3(1, 2.95f * 0.75f, 0), new Vector3(0, 2.95f * 0.75f, 0))
+        private static PlatformerObjectGeometryObj StairMiddleHi = new PlatformerObjectGeometryObj(
+            new PlatformerObjectGeometry4C[] {
+                new PlatformerObjectGeometry4C(new Vector3(0, 2.95f * 0.5f, 1), new Vector3(1, 2.95f * 0.5f, 1), new Vector3(1, 2.95f * 0.75f, 0), new Vector3(0, 2.95f * 0.75f, 0))
             }
         );
 
-        private static SM64ObjectGeometryObj StairHi = new SM64ObjectGeometryObj(
-            new SM64ObjectGeometry4C[] {
-                new SM64ObjectGeometry4C(new Vector3(0, 2.95f * 0.75f, 1), new Vector3(1, 2.95f * 0.75f, 1), new Vector3(1, 2.95f, 0), new Vector3(0, 2.95f, 0))
+        private static PlatformerObjectGeometryObj StairHi = new PlatformerObjectGeometryObj(
+            new PlatformerObjectGeometry4C[] {
+                new PlatformerObjectGeometry4C(new Vector3(0, 2.95f * 0.75f, 1), new Vector3(1, 2.95f * 0.75f, 1), new Vector3(1, 2.95f, 0), new Vector3(0, 2.95f, 0))
             }
         );
 
-        private static SM64ObjectGeometryObj Arch = new SM64ObjectGeometryObj(
-            new SM64ObjectGeometry4C[] {
-                new SM64ObjectGeometry4C(new Vector3(0.25f, 2.95f, 0.75f), new Vector3(0.75f, 2.95f, 0.75f), new Vector3(0.75f, 2.95f, 0.25f), new Vector3(0.25f, 2.95f, 0.25f))
+        private static PlatformerObjectGeometryObj Arch = new PlatformerObjectGeometryObj(
+            new PlatformerObjectGeometry4C[] {
+                new PlatformerObjectGeometry4C(new Vector3(0.25f, 2.95f, 0.75f), new Vector3(0.75f, 2.95f, 0.75f), new Vector3(0.75f, 2.95f, 0.25f), new Vector3(0.25f, 2.95f, 0.25f))
             }
         );
 
-        private Dictionary<uint, SM64ObjectGeometryObj> GUIDToGeometry = new Dictionary<uint, SM64ObjectGeometryObj>()
+        private Dictionary<uint, PlatformerObjectGeometryObj> GUIDToGeometry = new Dictionary<uint, PlatformerObjectGeometryObj>()
         {
             { 0x8C2C13C8, NonSolid }, //Stair - Hi Pad" />
             { 0x9431BD2A, NonSolid }, //Stair - Hi stub 1" />
@@ -213,7 +213,7 @@ namespace FSO.LotView.Components.Model
             { 0x266F98BA, Arch }, //Arch Zilbert" />
         };
 
-        public SM64ObjectGeometryObj GetByGUID(uint guid)
+        public PlatformerObjectGeometryObj GetByGUID(uint guid)
         {
             if (GUIDToGeometry.TryGetValue(guid, out var result))
             {

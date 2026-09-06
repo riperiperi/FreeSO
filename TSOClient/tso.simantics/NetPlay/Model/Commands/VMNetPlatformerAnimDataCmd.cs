@@ -2,7 +2,7 @@
 
 namespace FSO.SimAntics.NetPlay.Model.Commands
 {
-    public class VMNetSM64AnimDataCmd : VMNetCommandBodyAbstract
+    public class VMNetPlatformerAnimDataCmd : VMNetCommandBodyAbstract
     {
         public byte[] AnimData;
 
@@ -10,7 +10,7 @@ namespace FSO.SimAntics.NetPlay.Model.Commands
 
         public override bool Execute(VM vm, VMAvatar caller)
         {
-            LotView.Components.SM64Component.SetAnimData(AnimData);
+            LotView.Components.PlatformerComponent.SetAnimData(AnimData);
 
             return true;
         }

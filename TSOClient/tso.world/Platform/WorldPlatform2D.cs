@@ -171,7 +171,7 @@ namespace FSO.LotView.Platform
                         _2d.OffsetTile(avatar.Position);
                         avatar.Draw(gd, state);
 
-                        if (avatar.Visible && avatar.MyMario != null)
+                        if (avatar.Visible && avatar.MyPlatformer != null)
                         {
                             var pos = avatar.GetPelvisPosition() * 3;
                             pos = new Vector3(pos.X, pos.Z, pos.Y);
@@ -315,7 +315,7 @@ namespace FSO.LotView.Platform
         public void RecacheWalls(GraphicsDevice gd, WorldState state, bool cutawayOnly)
         {
             //in 2d, if we have 3d wall shadows enabled we also have to update the 3d wall geometry
-            if (bp.SM64 != null && !cutawayOnly)
+            if (bp.Platformer != null && !cutawayOnly)
             {
                 bp.WCRC?.Generate(gd, state, cutawayOnly, false);
             }

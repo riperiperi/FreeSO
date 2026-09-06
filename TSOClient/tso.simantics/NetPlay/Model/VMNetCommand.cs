@@ -55,9 +55,9 @@ namespace FSO.SimAntics.NetPlay.Model
             { VMCommandType.Cheat, typeof(VMNetCheatCmd) },
             { VMCommandType.DirectControl, typeof(VMNetDirectControlCommand) },
             { VMCommandType.DirectControlToggle, typeof(VMNetDirectControlToggleCommand) },
-            { VMCommandType.SM64Position, typeof(VMNetSM64PositionCmd) },
-            { VMCommandType.SM64Event, typeof(VMNetSM64EventCmd) },
-            { VMCommandType.SM64AnimData, typeof(VMNetSM64AnimDataCmd) },
+            { VMCommandType.PlatformerPosition, typeof(VMNetPlatformerPositionCmd) },
+            { VMCommandType.PlatformerEvent, typeof(VMNetPlatformerEventCmd) },
+            { VMCommandType.PlatformerAnimData, typeof(VMNetPlatformerAnimDataCmd) },
 
             { VMCommandType.BeginFreeRoam, typeof(VMNetBeginFreeRoamCmd) },
             { VMCommandType.GotoLot, typeof(VMNetGotoLotCmd) },
@@ -172,9 +172,9 @@ namespace FSO.SimAntics.NetPlay.Model
         Cheat = 43,
         DirectControl = 44,
         DirectControlToggle = 45,
-        SM64Position = 46,
-        SM64Event = 47,
-        SM64AnimData = 48,
+        PlatformerPosition = 46,
+        PlatformerEvent = 47,
+        PlatformerAnimData = 48,
 
         // Archive
         BeginFreeRoam = 49,

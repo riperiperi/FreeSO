@@ -989,6 +989,14 @@ namespace FSO.Client.UI.Screens
 
                     newCameras.Camera3D.ResetCameraHeight(World);
                 }
+
+                var newBp = World.Architecture.Blueprint;
+                var lastBp = lastWorld.Architecture.Blueprint;
+
+                if (newBp.Platformer != null && lastBp.Platformer != null)
+                {
+                    newBp.Platformer.Inherit(lastBp.Platformer, info.RelativeChangeX, info.RelativeChangeY, heightDiff);
+                }
             }
 
             TransitionCameras = null;

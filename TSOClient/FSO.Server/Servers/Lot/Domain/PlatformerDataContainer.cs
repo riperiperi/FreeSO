@@ -1,11 +1,11 @@
-﻿using Mario.Data;
+﻿using FSO.Platformer.Data;
 using System;
 using System.IO;
 using System.IO.Compression;
 
 namespace FSO.Server.Servers.Lot.Domain
 {
-    internal static class SM64DataContainer
+    internal static class PlatformerDataContainer
     {
         private static object _lock = new object();
         private static bool _initialized;

@@ -201,7 +201,7 @@ namespace FSO.LotView.Platform
                     bestDistance = intr.Value;
                 }
 
-                if (sim.MyMario != null)
+                if (sim.MyPlatformer != null)
                 {
                     pos = sim.GetRealPelvisPosition() * 3;
                     pos = new Vector3(pos.X, pos.Z, pos.Y);
@@ -324,7 +324,7 @@ namespace FSO.LotView.Platform
 
         public void RecacheWalls(GraphicsDevice gd, WorldState state, bool cutawayOnly)
         {
-            if (bp.SM64 != null && !cutawayOnly)
+            if (bp.Platformer != null && !cutawayOnly)
             {
                 bp.WCRC?.Generate(gd, state, cutawayOnly, false);
             }

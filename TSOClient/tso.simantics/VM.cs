@@ -449,24 +449,24 @@ namespace FSO.SimAntics
             if (tickID % Math.Max(1, SpeedMultiplier) == 0) Context.ProcessLightingChanges();
             //Context.SetToNextCache.VerifyPositions(); use only for debug!
 
-            if (UseWorld && Context.Blueprint?.SM64 != null)
+            if (UseWorld && Context.Blueprint?.Platformer != null)
             {
-                Context.Blueprint.SM64.MyID = GetAvatarByPersist(MyUID)?.ObjectID ?? 0;
-                var state = Context.Blueprint.SM64.MyVisualState;
+                Context.Blueprint.Platformer.MyID = GetAvatarByPersist(MyUID)?.ObjectID ?? 0;
+                var state = Context.Blueprint.Platformer.MyVisualState;
                 if (state.Active)
                 {
-                    SendCommand(new VMNetSM64PositionCmd()
+                    SendCommand(new VMNetPlatformerPositionCmd()
                     {
                         VisualState = state,
                     });
                 }
 
-                while (Context.Blueprint.SM64.SoundQueue.Count > 0)
+                while (Context.Blueprint.Platformer.SoundQueue.Count > 0)
                 {
-                    SendCommand(new VMNetSM64EventCmd()
+                    SendCommand(new VMNetPlatformerEventCmd()
                     {
                         EventType = 0,
-                        EventValue = Context.Blueprint.SM64.SoundQueue.Dequeue()
+                        EventValue = Context.Blueprint.Platformer.SoundQueue.Dequeue()
                     });
                 }
             }
@@ -937,8 +937,8 @@ namespace FSO.SimAntics
 
             if (lastBp != null && UseWorld)
             {
-                Context.Blueprint.SM64 = lastBp.SM64;
-                Context.Blueprint.SM64?.MigrateSM64(Context.World.State, Context.Blueprint);
+                Context.Blueprint.Platformer = lastBp.Platformer;
+                Context.Blueprint.Platformer?.MigratePlatformer(Context.World.State, Context.Blueprint);
             }
         }
 

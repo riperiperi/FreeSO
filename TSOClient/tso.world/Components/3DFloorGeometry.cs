@@ -662,7 +662,7 @@ namespace FSO.LotView.Components
                 group.Value.PrepareGPU(gd);
             }
 
-            Bp.SM64?.UpdateFloors();
+            Bp.Platformer?.UpdateFloors();
         }
 
         public void Clear()

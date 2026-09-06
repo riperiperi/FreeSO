@@ -1,13 +1,13 @@
 ﻿using FSO.Vitaboy.Model;
-using Mario.Geo;
-using Mario.Math;
+using FSO.Platformer.Geo;
+using FSO.Platformer.Math;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace FSO.LotView.Components.SM64Geo
+namespace FSO.LotView.Components.PlatformerGeo
 {
     // Two ideas for geometry modes.
     //
@@ -20,7 +20,7 @@ namespace FSO.LotView.Components.SM64Geo
     // Vertex/index data is only generated on the first time, each vertex includes a index reference to a matrix copy to be multiplied each frame.
     // The geo structure is traversed to generate new matrices for each index.
     // Matrix indices are only allocated when a matrix has changed and a display list has been entered.
-    internal class SM64GeometryEmit : AbstractGeometryEmit, IDisposable
+    internal class PlatformerGeometryEmit : AbstractGeometryEmit, IDisposable
     {
         private Matrix[] MatStack = new Matrix[32];
         private int MatStackPos;

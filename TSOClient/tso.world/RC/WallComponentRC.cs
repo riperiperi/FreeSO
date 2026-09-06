@@ -303,7 +303,7 @@ namespace FSO.LotView.RC
 
             if (!cutaway && !allowCut)
             {
-                blueprint.SM64?.UpdateWalls();
+                blueprint.Platformer?.UpdateWalls();
             }
         }
 

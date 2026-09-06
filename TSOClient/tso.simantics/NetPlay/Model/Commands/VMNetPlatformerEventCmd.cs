@@ -3,19 +3,19 @@ using System.IO;
 
 namespace FSO.SimAntics.NetPlay.Model.Commands
 {
-    internal class VMNetSM64EventCmd : VMNetCommandBodyAbstract
+    internal class VMNetPlatformerEventCmd : VMNetCommandBodyAbstract
     {
         public int EventType;
         public uint EventValue;
 
         public override bool Execute(VM vm, VMAvatar caller)
         {
-            // Tell the SM64 component about this sim's mario instance.
+            // Tell the platformer component about this sim's platformer instance.
             if (caller == null || caller.WorldUI == null || !(caller.WorldUI is AvatarComponent)) return false;
 
             if (caller.PersistID != vm.MyUID)
             {
-                vm.Context.Blueprint.SM64?.PlaySound((AvatarComponent)caller.WorldUI, EventValue);
+                vm.Context.Blueprint.Platformer?.PlaySound((AvatarComponent)caller.WorldUI, EventValue);
             }
 
             return true;

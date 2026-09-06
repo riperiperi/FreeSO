@@ -118,7 +118,7 @@ namespace FSO.LotView.Model
         public int BaseAlt;
 
         // AF2022, obviously getting removed in a day
-        public SM64Component SM64;
+        public PlatformerComponent Platformer;
 
         public Blueprint(int width, int height)
         {
@@ -155,7 +155,7 @@ namespace FSO.LotView.Model
 
             this.Changes = new BlueprintChanges(this);
 
-            this.SM64 = new SM64Component(this);
+            this.Platformer = new PlatformerComponent(this);
         }
 
         public void AdjustBaseAlt(int altDiff)
@@ -357,7 +357,7 @@ namespace FSO.LotView.Model
             this.Avatars.Remove(avatar);
             HeadlineObjects.Remove(avatar);
 
-            SM64?.RemoveMario(avatar);
+            Platformer?.RemovePlayer(avatar);
         }
 
         public void SignalWallChange()
@@ -460,7 +460,7 @@ namespace FSO.LotView.Model
                 ObjectParticles.Remove(part);
             }
 
-            SM64?.RemoveObject(component);
+            Platformer?.RemoveObject(component);
         }
 
         private ushort GetOffset(int tileX, int tileY){
