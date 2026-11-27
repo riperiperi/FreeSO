@@ -76,6 +76,7 @@
             Browser = new ObjectBrowser();
             InspectorTab = new TabPage();
             entityInspector1 = new EntityInspector();
+            tREEImportToolStripMenuItem = new ToolStripMenuItem();
             menuStrip1.SuspendLayout();
             UtilityTabs.SuspendLayout();
             OverviewTab.SuspendLayout();
@@ -152,7 +153,7 @@
             // 
             // toolsToolStripMenuItem
             // 
-            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { dataServiceEditorToolStripMenuItem, simAnticsAOTToolStripMenuItem, avatarToolToolStripMenuItem, openExternalIffToolStripMenuItem, fieldEncodingReverserToolStripMenuItem, houseSpyTS1ToolStripMenuItem });
+            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { dataServiceEditorToolStripMenuItem, simAnticsAOTToolStripMenuItem, avatarToolToolStripMenuItem, openExternalIffToolStripMenuItem, fieldEncodingReverserToolStripMenuItem, houseSpyTS1ToolStripMenuItem, tREEImportToolStripMenuItem });
             toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             toolsToolStripMenuItem.Size = new Size(47, 20);
             toolsToolStripMenuItem.Text = "Tools";
@@ -217,14 +218,14 @@
             // hideAllToolStripMenuItem
             // 
             hideAllToolStripMenuItem.Name = "hideAllToolStripMenuItem";
-            hideAllToolStripMenuItem.Size = new Size(116, 22);
+            hideAllToolStripMenuItem.Size = new Size(180, 22);
             hideAllToolStripMenuItem.Text = "Hide All";
             hideAllToolStripMenuItem.Click += hideAllToolStripMenuItem_Click;
             // 
             // toolStripSeparator1
             // 
             toolStripSeparator1.Name = "toolStripSeparator1";
-            toolStripSeparator1.Size = new Size(113, 6);
+            toolStripSeparator1.Size = new Size(177, 6);
             // 
             // helpToolStripMenuItem
             // 
@@ -417,7 +418,7 @@
             ChangesView.AfterCheck += ChangesView_AfterCheck;
             // 
             // BrowserTab
-            //
+            // 
             BrowserTab.Controls.Add(NewOBJButton);
             BrowserTab.Controls.Add(CreateButton);
             BrowserTab.Controls.Add(CloneButton);
@@ -470,6 +471,13 @@
             entityInspector1.Name = "entityInspector1";
             entityInspector1.Size = new Size(724, 452);
             entityInspector1.TabIndex = 0;
+            // 
+            // tREEImportToolStripMenuItem
+            // 
+            tREEImportToolStripMenuItem.Name = "tREEImportToolStripMenuItem";
+            tREEImportToolStripMenuItem.Size = new Size(199, 22);
+            tREEImportToolStripMenuItem.Text = "TREE Import";
+            tREEImportToolStripMenuItem.Click += tREEImportToolStripMenuItem_Click;
             // 
             // MainWindow
             // 
@@ -539,5 +547,6 @@
         private System.Windows.Forms.ToolStripMenuItem openExternalIffToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem fieldEncodingReverserToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem houseSpyTS1ToolStripMenuItem;
+        private ToolStripMenuItem tREEImportToolStripMenuItem;
     }
 }

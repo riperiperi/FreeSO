@@ -80,10 +80,10 @@ namespace FSO.IDE.EditorComponent.Primitives
         {
             panel.Controls.Add(new OpLabelControl(master, escope, Operand, new OpStaticTextProvider("Specify the parameters passed to the subroutine. -1 passes the corresponding Temp as the parameter.")));
             var provider = new OpStaticValueBoundsProvider(-32767, 32768);
-            panel.Controls.Add(new OpValueControl(master, escope, Operand, "Argument 1:", "Arg0", provider));
-            panel.Controls.Add(new OpValueControl(master, escope, Operand, "Argument 2:", "Arg1", provider));
-            panel.Controls.Add(new OpValueControl(master, escope, Operand, "Argument 3:", "Arg2", provider));
-            panel.Controls.Add(new OpValueControl(master, escope, Operand, "Argument 4:", "Arg3", provider));
+            panel.Controls.Add(new OpValueControl(master, escope, Operand, "Argument 1:", "Arg0Signed", provider));
+            panel.Controls.Add(new OpValueControl(master, escope, Operand, "Argument 2:", "Arg1Signed", provider));
+            panel.Controls.Add(new OpValueControl(master, escope, Operand, "Argument 3:", "Arg2Signed", provider));
+            panel.Controls.Add(new OpValueControl(master, escope, Operand, "Argument 4:", "Arg3Signed", provider));
         }
     }
 }

@@ -32,6 +32,7 @@ namespace FSO.IDE.EditorComponent
                 Editor = new UIBHAVEditor(bhav, scope, debugEnt);
                 mainCont.Add(Editor);
                 GameFacade.Screens.AddExternal(mainCont);
+                Editor.RecenterOnMainThread();
 
                 SetUI(mainCont);
                 Editor.BHAVView.OnSelectedChanged += callback;

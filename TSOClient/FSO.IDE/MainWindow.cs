@@ -95,7 +95,8 @@ namespace FSO.IDE
         private bool AddForms(bool lastHad, IEnumerable<object> forms)
         {
             var items = windowToolStripMenuItem.DropDownItems;
-            if (lastHad && forms.Count() > 0) {
+            if (lastHad && forms.Count() > 0)
+            {
                 items.Add(new ToolStripSeparator());
                 lastHad = false;
             }
@@ -342,7 +343,8 @@ namespace FSO.IDE
         {
             // ༼ つ ◕_◕ ༽つ IMPEACH STAThread ༼ つ ◕_◕ ༽つ
             var wait = new AutoResetEvent(false);
-            var thread = new Thread(() => {
+            var thread = new Thread(() =>
+            {
                 dialog.ShowDialog();
                 wait.Set();
             });
@@ -406,6 +408,12 @@ namespace FSO.IDE
         {
             var hs = new HouseSpy();
             hs.Show();
+        }
+
+        private void tREEImportToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var tree = new TreeImporter();
+            tree.Show();
         }
     }
 

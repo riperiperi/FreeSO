@@ -18,6 +18,7 @@ using FSO.Common.Utils;
 using ButtonState = Microsoft.Xna.Framework.Input.ButtonState;
 
 using Color = Microsoft.Xna.Framework.Color;
+using Rectangle = Microsoft.Xna.Framework.Rectangle;
 
 namespace FSO.IDE.EditorComponent.UI
 {
@@ -71,6 +72,15 @@ namespace FSO.IDE.EditorComponent.UI
 
         private Dictionary<ushort, BHAVContainer> ContainerByID;
 
+        public void RecenterOnMainThread()
+        {
+            GameThread.NextUpdate(x =>
+            {
+                var basePrim = BHAVView.RealPrim.FirstOrDefault();
+                if (basePrim != null) BHAVView.Position = GetInitialCenter(basePrim);
+            });
+        }
+
         public UIBHAVEditor(BHAV target, EditorScope scope, VMEntity debugEnt)
         {
             if (debugEnt != null)
@@ -84,12 +94,6 @@ namespace FSO.IDE.EditorComponent.UI
             BHAVView = new BHAVContainer(target, scope);
             ContainerByID.Add(target.ChunkID, BHAVView);
             this.Add(BHAVView);
-
-            GameThread.NextUpdate(x =>
-            {
-                var basePrim = BHAVView.RealPrim.FirstOrDefault();
-                if (basePrim != null) BHAVView.Position = GetCentralLocation(basePrim);
-            });
 
             PlacingName = new UILabel();
             PlacingName.Alignment = TextAlignment.Center;
@@ -262,6 +266,79 @@ namespace FSO.IDE.EditorComponent.UI
             RedrawNext = true;
             DebugFrame = frame;
             UpdateDebugPointer(DebugFrame);
+        }
+
+        public Vector2 GetInitialCenter(PrimitiveBox root)
+        {
+            Rectangle totalBounds = Rectangle.Empty;
+
+            foreach (var box in BHAVView.Primitives)
+            {
+                var boxSize = new Rectangle((int)box.X, (int)box.Y, box.Width, box.Height);
+                if (totalBounds == Rectangle.Empty)
+                {
+                    totalBounds = boxSize;
+                }
+                else
+                {
+                    totalBounds = Rectangle.Union(boxSize, totalBounds);
+                }
+            }
+
+            // Try to center on the whole flow, then push the root primitive into view.
+
+            var width = ((UIExternalContainer)Parent).TrueWidth;
+            var height = ((UIExternalContainer)Parent).Height;
+            var centeredView = new Vector2(width / 2 - (totalBounds.X + totalBounds.Width / 2), height / 2 - (totalBounds.Y + totalBounds.Height / 2));
+
+            var rootReposition = root.Position + centeredView;
+
+            var margin = 32;
+
+            // top
+
+            if (rootReposition.Y < margin)
+            {
+                centeredView.Y += margin - rootReposition.Y;
+                rootReposition = root.Position + centeredView;
+            }
+
+            // bottom
+
+            if (rootReposition.Y + root.Height > height - margin)
+            {
+                centeredView.Y = height - (root.Y + root.Height + margin);
+                rootReposition = root.Position + centeredView;
+            }
+
+            // If it's ever too big to fit on screen, just center the root primitive.
+
+            if (totalBounds.Width > width)
+            {
+                centeredView.X = width / 2 - (root.X + root.Width / 2);
+            }
+
+            /*
+
+            // left
+
+            if (rootReposition.X < margin)
+            {
+                centeredView.X += margin - rootReposition.X;
+                rootReposition = root.Position + centeredView;
+            }
+
+            // right
+
+            if (rootReposition.X + root.Width > width - margin)
+            {
+                centeredView.X = width - (root.X + root.Width + margin);
+                rootReposition = root.Position + centeredView;
+            }
+
+            */
+
+            return centeredView;
         }
 
         public Vector2 GetCentralLocation(PrimitiveBox box)

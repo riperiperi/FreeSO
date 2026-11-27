@@ -31,12 +31,13 @@ namespace FSO.IDE.EditorComponent
         {
             Object = obj;
             var GLOBChunks = Object?.Resource.List<GLOB>();
+            var content = FSO.Content.Content.Get();
             if (GLOBChunks != null)
             {
                 SemiGlobalName = GLOBChunks[0].Name;
                 try
                 {
-                    SemiGlobal = FSO.Content.Content.Get().WorldObjectGlobals.Get(SemiGlobalName).Resource;
+                    SemiGlobal = content.WorldObjectGlobals.Get(SemiGlobalName).Resource;
                 }
                 catch
                 {
@@ -50,14 +51,19 @@ namespace FSO.IDE.EditorComponent
 
             ActiveTree = active.ChunkParent.Get<TREE>(active.ChunkID);
             if (ActiveTree == null) ActiveTree = active.RuntimeTree;
+            if (ActiveTree == null) ActiveTree = content.WorldObjects.TreeDatabase.FindTreeFor(obj.Resource.MainIff.Filename, obj.Resource.SemiGlobal?.Iff?.Filename, active);
             if (ActiveTree == null)
             {
                 ActiveTree = TREE.GenerateEmpty(active);
                 //remember this tree as the user might start more than one window with it, and they need to be kept in sync
                 //don't add to the iff unless a change is made.
-                active.RuntimeTree = ActiveTree; 
+                active.RuntimeTree = ActiveTree;
             }
-            else ActiveTree.CorrectConnections(active);
+            else
+            {
+                ActiveTree.TryAutoResize();
+                ActiveTree.CorrectConnections(active);
+            }
             BHAVNames = GetLabels(active.ChunkID);
             Active = active;
         }

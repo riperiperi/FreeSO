@@ -285,7 +285,22 @@ namespace FSO.IDE.EditorComponent.UI
 
         private void RecenterSize(int width, int height)
         {
-            var centerPos = Position + new Vector2(Width / 2, Height / 2);
+            Vector2 centerPos;
+
+            if ((Type == TREEBoxType.True || Type == TREEBoxType.False) && Width == 25 && Height == 25)
+            {
+                // TS1 calculates the position for these a bit weirdly...
+                // It appears to be centered in a box with the default primitive width height,
+                // instead of using the width/height on the primitive box.
+
+                centerPos = Position + new Vector2(180 / 2, 70 / 2);
+
+                // This does mean that FreeSO TREEs aren't really visually compatible with TS1/TSO... but that's not too big of a loss.
+            }
+            else
+            {
+                centerPos = Position + new Vector2(Width / 2f, Height / 2f);
+            }
 
             Width = width;
             Height = height;
@@ -331,7 +346,7 @@ namespace FSO.IDE.EditorComponent.UI
 
             //fit the text box to the new size.
             var margin = (Type == TREEBoxType.Comment) ? 8 : 4;
-            TextEdit.SetSize(Width - margin*2, Height - margin * 2);
+            TextEdit.SetSize(Width - margin*2, Height - (margin - 3));
             TextEdit.Position = new Vector2(margin);
             if (Type == TREEBoxType.Comment) TextEdit.Y -= 3;
         }

@@ -32,10 +32,16 @@ namespace FSO.SimAntics.Primitives
         {
             UseTemp0 = !(Arg1 == 0 && Arg2 == 0 && Arg3 == 0);
         }
-        public short Arg0 { get { return Arguments[0]; } set { Arguments[0] = value; UpdateUseTemp0(); } }
-        public short Arg1 { get { return Arguments[1]; } set { Arguments[1] = value; UpdateUseTemp0(); } }
-        public short Arg2 { get { return Arguments[2]; } set { Arguments[2] = value; UpdateUseTemp0(); } }
-        public short Arg3 { get { return Arguments[3]; } set { Arguments[3] = value; UpdateUseTemp0(); } }
+        public ushort Arg0 { get { return (ushort)Arguments[0]; } set { Arguments[0] = (short)value; UpdateUseTemp0(); } }
+        public ushort Arg1 { get { return (ushort)Arguments[1]; } set { Arguments[1] = (short)value; UpdateUseTemp0(); } }
+        public ushort Arg2 { get { return (ushort)Arguments[2]; } set { Arguments[2] = (short)value; UpdateUseTemp0(); } }
+        public ushort Arg3 { get { return (ushort)Arguments[3]; } set { Arguments[3] = (short)value; UpdateUseTemp0(); } }
+
+        public short Arg0Signed { get { return Arguments[0]; } set { Arguments[0] = value; UpdateUseTemp0(); } }
+        public short Arg1Signed { get { return Arguments[1]; } set { Arguments[1] = value; UpdateUseTemp0(); } }
+        public short Arg2Signed { get { return Arguments[2]; } set { Arguments[2] = value; UpdateUseTemp0(); } }
+        public short Arg3Signed { get { return Arguments[3]; } set { Arguments[3] = value; UpdateUseTemp0(); } }
+
         public bool UseTemp0;
 
 
