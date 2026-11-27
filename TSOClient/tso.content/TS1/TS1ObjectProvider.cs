@@ -105,6 +105,8 @@ namespace FSO.Content.TS1
             ControllerObjects.AddRange(globalSims);
 
             ContentManager.Neighborhood.LoadCharacters(false);
+
+            InitTreeDatabase();
         }
 
         protected override Func<string, GameObjectResource> GenerateResource(GameObjectReference reference)

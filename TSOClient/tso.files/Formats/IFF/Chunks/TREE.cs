@@ -93,6 +93,36 @@ namespace FSO.Files.Formats.IFF.Chunks
             return true;
         }
 
+        public void TryAutoResize()
+        {
+            bool isTS1 = Entries.Any(x => (x.Type == TREEBoxType.True || x.Type == TREEBoxType.False) && x.Width == 25 && x.Height == 25);
+
+            if (isTS1)
+            {
+                // To convert for FreeSO, horizontally stretch everything to better fit the default primitive size.
+
+                float stretch = 1.75f;
+
+                foreach (var entry in Entries)
+                {
+                    entry.X = (short)Math.Round(entry.X * stretch);
+
+                    if (entry.Type == TREEBoxType.True || entry.Type == TREEBoxType.False)
+                    {
+                        entry.X += (short)(((stretch - 1) * 180) / 2);
+                    }
+                    else
+                    {
+                        entry.Width = (short)Math.Round(entry.Width * stretch);
+                        if (entry.Type == TREEBoxType.Comment)
+                        {
+                            entry.Height += 4;
+                        }
+                    }
+                }
+            }
+        }
+
         public void ApplyPointerDelta(int delta, int after)
         {
             foreach (var box in Entries)

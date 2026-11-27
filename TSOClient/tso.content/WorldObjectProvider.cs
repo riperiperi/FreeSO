@@ -12,6 +12,7 @@ using System.IO;
 using FSO.Common;
 using FSO.Common.Utils;
 using FSO.Content.Interfaces;
+using FSO.Files.FSO;
 
 namespace FSO.Content
 {
@@ -115,6 +116,8 @@ namespace FSO.Content
             {
                 ProcessedFiles.GetOrAdd(name, GenerateResource(new GameObjectReference(this) { FileName = name.Substring(0, name.Length-4), Source = GameObjectSource.Far }));
             }
+
+            InitTreeDatabase();
         }
 
         protected override Func<string, GameObjectResource> GenerateResource(GameObjectReference reference)
