@@ -32,6 +32,7 @@ namespace FSO.Client.Controllers
         private Callback onConnect;
         private Callback onError;
         private UIElement Dialog;
+        private bool HasWarnedIDE;
         public LoadAvatarByIDResponse AvatarData;
 
         private ConnectArchiveMode LastMode;
@@ -121,6 +122,17 @@ namespace FSO.Client.Controllers
             }
 
             View.SetSandboxVisibility(sandboxVisible);
+
+            if (mode != ConnectArchiveMode.Landing)
+            {
+                bool hasIDE = FSO.Client.Debug.IDEHook.IDE != null;
+                if (!HasWarnedIDE && hasIDE)
+                {
+                    UIAlert.Alert(GameFacade.Strings.GetString("f128", "337"), GameFacade.Strings.GetString("f128", "338"), true);
+
+                    HasWarnedIDE = true;
+                }
+            }
         }
 
         private void ExistingServerDialog()

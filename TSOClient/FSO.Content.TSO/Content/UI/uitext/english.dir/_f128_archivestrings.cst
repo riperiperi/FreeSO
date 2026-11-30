@@ -300,3 +300,10 @@ Some objects may not correctly report multiplied payouts - keep an eye on your b
 
 335 ^<%> distantly says: ^
 336 ^━━ Moved to %s ━━^
+
+337 ^Volcanic Warning^
+338 ^You've launched FreeSO with Volcanic, a tool that allows you to view, edit and debug game objects. This tool should be used with "Sandbox Mode" - you'll find a button to activate that at the top left of the landing screen.
+
+It is NOT recommended to create or join servers when Volcanic is active! Changes made on your game will not be synchronized with other players on the server, leading to a constant stream of desyncs that will disrupt gameplay. The game also disables unloading any objects, so you're a lot more likely to run out of memory.
+
+Only use Volcanic on a server when you absolutely need to, for instance if you're using features that don't work properly in Sandbox Mode.^
