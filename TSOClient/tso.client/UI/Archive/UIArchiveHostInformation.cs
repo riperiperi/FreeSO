@@ -1,6 +1,8 @@
 ﻿using FSO.Client.Controllers;
+using FSO.Client.Regulators;
 using FSO.Client.UI.Controls;
 using FSO.Client.UI.Framework;
+using FSO.Client.UI.Panels;
 using FSO.Common.Rendering.Framework.IO;
 using FSO.Common.Rendering.Framework.Model;
 using FSO.Common.Utils;
@@ -120,41 +122,80 @@ namespace FSO.Client.UI.Archive
 
         private void UpdateDiscordButtonState()
         {
-            var enabled = DiscordRpcEngine.PublicArchive;
-
-            DiscordButton.Tooltip = GetString(enabled ? "112" : "110");
-            DiscordButton.Disabled = enabled;
+            var notOwner = UIScreen.Current.FindController<CoreGameScreenController>().ArchiveHost.ConnectType == ConnectArchiveType.DiscordRpc;
+            var disabled = DiscordRpcEngine.PublicArchive || notOwner;
+                
+            DiscordButton.Tooltip = GetString(notOwner ? "340" : (disabled ? "112" : "110"));
+            DiscordButton.Disabled = disabled;
         }
 
         private void EnableDiscord(UIElement button)
         {
-            DiscordButton.Disabled = true;
+            var items = new List<UIContextMenuItem>();
 
             if (ServerType == ArchiveServerType.ThisClient)
             {
-                DetermineMyPublicIp().ContinueWith((task) =>
+                items.Add(new UIContextMenuItem(GetString("339"), () =>
                 {
-                    GameThread.InUpdate(() =>
-                    {
-                        if (task.IsCanceled || task.IsFaulted)
-                        {
-                            UIAlert.Alert("", GetString("119"), true);
-                        }
-                        else
-                        {
-                            DiscordRpcEngine.SetArchiveAddress(AddPort(task.Result));
-                            UIAlert.Alert(GetString("110"), GetString("111"), true);
-                        }
+                    DiscordButton.Disabled = true;
 
-                        UpdateDiscordButtonState();
+                    DetermineMyPublicIp().ContinueWith((task) =>
+                    {
+                        GameThread.InUpdate(() =>
+                        {
+                            if (task.IsCanceled || task.IsFaulted)
+                            {
+                                UIAlert.Alert("", GetString("119"), true);
+                            }
+                            else
+                            {
+                                DiscordRpcEngine.SetArchiveAddress(AddPort(task.Result), "(server joinable)");
+                                UIAlert.Alert(GetString("110"), GetString("111"), true);
+                            }
+
+                            UpdateDiscordButtonState();
+                        });
                     });
-                });
+                }));
+
+                // Add network interfaces
+                NetworkInterface[] network = NetworkInterface.GetAllNetworkInterfaces();
+
+                foreach (NetworkInterface intf in network)
+                {
+                    var props = intf.GetIPProperties();
+                    foreach (var unicast in props.UnicastAddresses)
+                    {
+                        if (unicast.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                        {
+                            var ip = unicast.Address.ToString();
+
+                            if (ip == "127.0.0.1")
+                            {
+                                // Not really useful to know the loopback.
+                                continue;
+                            }
+
+                            var fullIp = AddPort(ip);
+
+                            items.Add(new UIContextMenuItem("LAN: " + intf.Name, () =>
+                            {
+                                DiscordRpcEngine.SetArchiveAddress(fullIp, "(LAN joinable)");
+                                UIAlert.Alert(GetString("110"), GetString("111"), true);
+
+                                UpdateDiscordButtonState();
+                            }));
+                        }
+                    }
+                }
+
+                _ = new UIContextMenu(button, items, this);
             }
             else
             {
                 var ip = FindController<CoreGameScreenController>().ArchiveHost.CityAddress;
 
-                DiscordRpcEngine.SetArchiveAddress(ip);
+                DiscordRpcEngine.SetArchiveAddress(ip, "(shared joinable)");
                 UIAlert.Alert(GetString("110"), GetString("111"), true);
 
                 UpdateDiscordButtonState();
@@ -175,7 +216,7 @@ namespace FSO.Client.UI.Archive
                 return ArchiveServerType.Offline;
             }
 
-            if (controller.ArchiveHost.SelfHost)
+            if (controller.ArchiveHost.ConnectType == ConnectArchiveType.SelfHost)
             {
                 return ArchiveServerType.ThisClient;
             }
@@ -286,6 +327,12 @@ namespace FSO.Client.UI.Archive
 
         private void AddCopyButton(UIHBoxContainer container, string copyString)
         {
+            if (container.GetChildren().Any(x => x is UIButton))
+            {
+                // Already has the copy button...
+                return;
+            }
+
             var btn = new UIButton()
             {
                 Texture = CopyButtonTexture,

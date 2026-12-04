@@ -1,4 +1,5 @@
 ﻿using FSO.Client.Controllers;
+using FSO.Client.Regulators;
 using FSO.Client.UI.Archive.Management;
 using FSO.Client.UI.Controls;
 using FSO.Client.UI.Framework;
@@ -8,6 +9,7 @@ using FSO.Common.Rendering.Framework.IO;
 using FSO.Common.Rendering.Framework.Model;
 using FSO.Common.Utils;
 using FSO.Server.Clients;
+using FSO.UI.Model;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -20,7 +22,22 @@ namespace FSO.Client.UI.Archive
 
         public ClientArchiveHistoryType ServerType => Item.ServerType;
         public string Name => Item.Name;
-        public string Address => Item.Address;
+        public string Address
+        {
+            get
+            {
+                if (ServerType == ClientArchiveHistoryType.DiscordArchive)
+                {
+                    var secret = new RpcSecret(Item.Address);
+
+                    return secret.ServerHostname;
+                }
+                else
+                {
+                    return Item.Address;
+                }
+            }
+        }
 
         public bool IsFetching = true;
 
@@ -41,13 +58,13 @@ namespace FSO.Client.UI.Archive
             {
                 case ClientArchiveHistoryType.FreeSO:
                     // If the server is FreeSO, try and request the `/userapi/status.json`.07
-                    result = await StatusChecker.FreeSOStatus(Item.Address);
+                    result = await StatusChecker.FreeSOStatus(Address);
                     break;
                 case ClientArchiveHistoryType.Archive:
                 case ClientArchiveHistoryType.DiscordArchive:
                     // If it's archive, start a connection to the server, then disconnect after getting the RequestClientSessionArchive packet.
                     // Disconnect after two seconds of not receiving this packet.
-                    result = await StatusChecker.ArchiveStatus(FSOFacade.Kernel, Item.Address);
+                    result = await StatusChecker.ArchiveStatus(FSOFacade.Kernel, Address);
                     break;
                 default:
                     return;
@@ -317,7 +334,7 @@ namespace FSO.Client.UI.Archive
             else
             {
                 var displayName = ClientArchiveConfiguration.Default.PlayerName;
-                FSOFacade.Controller.ConnectToArchive(displayName, selected.Address, false);
+                FSOFacade.Controller.ConnectToArchive(displayName, selected.Address, selected.ServerType == ClientArchiveHistoryType.DiscordArchive ? ConnectArchiveType.DiscordRpc : ConnectArchiveType.Joined);
             }
         }
 

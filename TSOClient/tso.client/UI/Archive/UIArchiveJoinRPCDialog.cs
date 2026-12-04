@@ -1,4 +1,5 @@
 ﻿using FSO.Client.Controllers;
+using FSO.Client.Regulators;
 using FSO.Client.UI.Controls;
 using FSO.Client.UI.Framework;
 using FSO.Common;
@@ -84,14 +85,14 @@ namespace FSO.Client.UI.Archive
                             var historyItem = new ClientArchiveHistoryItem(
                                 rpc.Value.ArchiveMode ? ClientArchiveHistoryType.DiscordArchive : ClientArchiveHistoryType.FreeSO,
                                 x.Result.Name,
-                                hostname,
+                                rpc.Value.ArchiveMode ? rpc.ToString() : hostname,
                                 0);
 
                             ClientArchiveConfiguration.Default.RegisterJoin(historyItem);
 
                             if (rpc.Value.ArchiveMode)
                             {
-                                FSOFacade.Controller.ConnectToArchive(ClientArchiveConfiguration.Default.PlayerName, rpc.Value.ServerHostname, false);
+                                FSOFacade.Controller.ConnectToArchive(ClientArchiveConfiguration.Default.PlayerName, rpc.Value.ServerHostname, ConnectArchiveType.DiscordRpc);
                             }
                             else
                             {

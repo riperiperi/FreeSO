@@ -22,18 +22,23 @@ using FSO.Server.Protocol.Utils;
 using FSO.Server.Protocol.Voltron.Packets;
 using FSO.UI.Model;
 using Ninject;
-using System;
-using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 
 namespace FSO.Client.Regulators
 {
+    public enum ConnectArchiveType
+    {
+        SelfHost,
+        Joined,
+        DiscordRpc
+    }
+
     public class ConnectArchiveRequest
     {
         public string DisplayName;
         public string CityAddress;
-        public bool SelfHost;
+        public ConnectArchiveType ConnectType;
     }
 
     public class CityConnectionRegulator : AbstractRegulator, IAriesMessageSubscriber, IAriesEventSubscriber
@@ -370,7 +375,7 @@ namespace FSO.Client.Regulators
                     break;
 
                 case "OpenSocketDisconnect":
-                    if (ArchiveSettings?.SelfHost == true)
+                    if (ArchiveSettings?.ConnectType == ConnectArchiveType.SelfHost)
                     {
                         GameThread.SetTimeout(() => AsyncTransition("OpenSocket", LastSettings), 100);
                     }

@@ -130,7 +130,7 @@ If you're the user of this display name, you should either copy the configuratio
 105 ^An unknown error occurred while selecting that avatar.^
 
 110 ^Enable Discord Game Invites^
-111 ^Invites are now enabled. Sending a Discord game invite to someone will supply them with the public IP of this server, so be careful who you send an invite to.
+111 ^Invites are now enabled. Sending a Discord game invite to someone will supply them with the chosen IP of this server, so be careful who you send an invite to.
 You can send an invite from the + menu that appears next to the chat input.^
 112 ^Discord Game Invites are Enabled^
 113 ^Unable to enable invites. This could be due to an issue with discord RPC, or the hostname is too complex.^
@@ -307,3 +307,6 @@ Some objects may not correctly report multiplied payouts - keep an eye on your b
 It is NOT recommended to create or join servers when Volcanic is active! Changes made on your game will not be synchronized with other players on the server, leading to a constant stream of desyncs that will disrupt gameplay. The game also disables unloading any objects, so you're a lot more likely to run out of memory.
 
 Only use Volcanic on a server when you absolutely need to, for instance if you're using features that don't work properly in Sandbox Mode.^
+
+339 ^Public IP^
+340 ^Joined via discord invite (other people should use the same join link)^
