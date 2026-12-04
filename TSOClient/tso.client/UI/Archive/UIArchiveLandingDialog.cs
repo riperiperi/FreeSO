@@ -1,4 +1,5 @@
 ﻿using FSO.Client.Controllers;
+using FSO.Client.Regulators;
 using FSO.Client.UI.Controls;
 using FSO.Client.UI.Framework;
 using FSO.Client.Utils;
@@ -128,7 +129,7 @@ namespace FSO.Client.UI.Archive
             }
             else
             {
-                FSOFacade.Controller.ConnectToArchive(ClientArchiveConfiguration.Default.PlayerName, $"127.0.0.1:{config.CityPort}", true);
+                FSOFacade.Controller.ConnectToArchive(ClientArchiveConfiguration.Default.PlayerName, $"127.0.0.1:{config.CityPort}", ConnectArchiveType.SelfHost);
             }
         }
 

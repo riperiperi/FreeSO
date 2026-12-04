@@ -69,7 +69,7 @@ namespace FSO.UI.Model
             }
         }
 
-        public override string ToString()
+        public override readonly string ToString()
         {
             if (ArchiveMode)
             {
@@ -90,6 +90,7 @@ namespace FSO.UI.Model
         public static EventHandlers Events;
 
         private static RpcSecret BroadcastSecret;
+        private static string JoinableType;
 
         public static bool PublicArchive => BroadcastSecret.ArchiveMode && !string.IsNullOrEmpty(BroadcastSecret.ServerHostname);
         public static string ArchiveID => BroadcastSecret.ServerID ?? "";
@@ -128,10 +129,11 @@ namespace FSO.UI.Model
             }
         }
 
-        public static void SetArchiveAddress(string address)
+        public static void SetArchiveAddress(string address, string joinableType)
         {
             BroadcastSecret.ArchiveMode = true;
             BroadcastSecret.ServerHostname = address;
+            JoinableType = joinableType;
 
             SendFSOPresenceIngame();
         }
@@ -152,6 +154,7 @@ namespace FSO.UI.Model
         public static void Reset()
         {
             BroadcastSecret = default;
+            JoinableType = null;
         }
 
         // Method for other game screens
@@ -265,7 +268,7 @@ namespace FSO.UI.Model
                 presence.state += " (archive)";
                 if (PublicArchive)
                 {
-                    presence.details += " (server joinable)";
+                    presence.details += " " + JoinableType ?? "(server joinable)";
                     presence.joinSecret = BroadcastSecret.ToString();
 
                     presence.smallImageKey = "sunrise_crater";

@@ -2,6 +2,7 @@
 using FSO.Client.Controllers.Panels;
 using FSO.Client.GameContent;
 using FSO.Client.Network;
+using FSO.Client.Regulators;
 using FSO.Client.UI;
 using FSO.Client.UI.Archive;
 using FSO.Client.UI.Controls;
@@ -322,11 +323,11 @@ namespace FSO.Client
             ArchiveLotId = lotId == 0 ? null : lotId;
         }
 
-        public void ConnectToArchive(string displayName, string address, bool selfHost)
+        public void ConnectToArchive(string displayName, string address, ConnectArchiveType connectType)
         {
             ArchiveLotId = null;
             var controller = CurrentController as ConnectArchiveController;
-            controller.Connect(displayName, address, selfHost, () => { GotoCity(controller.AvatarData, ArchiveLotId); }, new Common.Utils.Callback(Disconnect));
+            controller.Connect(displayName, address, connectType, () => { GotoCity(controller.AvatarData, ArchiveLotId); }, new Common.Utils.Callback(Disconnect));
         }
 
         public void RetireAvatar(string cityName, uint avatarId)

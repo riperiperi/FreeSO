@@ -165,7 +165,7 @@ namespace FSO.Client.Controllers
                         // Join server
                         UIScreen.RemoveDialog(alert);
                         ShowMainDialog(null);
-                        FSOFacade.Controller.ConnectToArchive(ClientArchiveConfiguration.Default.PlayerName, $"127.0.0.1:{config.CityPort}", true);
+                        FSOFacade.Controller.ConnectToArchive(ClientArchiveConfiguration.Default.PlayerName, $"127.0.0.1:{config.CityPort}", ConnectArchiveType.SelfHost);
                     }), GameFacade.Strings.GetString("f128", "99")),
                 ],
             }, true);
@@ -183,7 +183,7 @@ namespace FSO.Client.Controllers
             }
         }
 
-        public void Connect(string displayName, string address, bool selfHost, Callback onConnect, Callback onError)
+        public void Connect(string displayName, string address, ConnectArchiveType connectType, Callback onConnect, Callback onError)
         {
             this.onConnect = onConnect;
             this.onError = onError;
@@ -194,7 +194,7 @@ namespace FSO.Client.Controllers
             {
                 CityAddress = address,
                 DisplayName = displayName,
-                SelfHost = selfHost
+                ConnectType = connectType
             });
         }
 
@@ -233,7 +233,7 @@ namespace FSO.Client.Controllers
             ShowMainDialog(new UIArchiveServerStatusDialog(true, embedded, () =>
             {
                 ShowMainDialog(null);
-                FSOFacade.Controller.ConnectToArchive(ClientArchiveConfiguration.Default.PlayerName, $"127.0.0.1:{config.CityPort}", true);
+                FSOFacade.Controller.ConnectToArchive(ClientArchiveConfiguration.Default.PlayerName, $"127.0.0.1:{config.CityPort}", ConnectArchiveType.SelfHost);
             }));
         }
 
