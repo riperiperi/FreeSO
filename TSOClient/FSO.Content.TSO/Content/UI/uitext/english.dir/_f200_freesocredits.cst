@@ -538,6 +538,10 @@
 ^LineEntry|Center|Thanks to Fawn & S1ndle for writing lots of catalog/dialog text!^
 ^NewLine|25|9|255,255,255^
 ^LineEntry|Center|"TSOPorts/" catalog entries were written by forum members.^
+^NewLine|13|9|255,255,255^
+^LineEntry|Center|Objects prefixed with k8 and stp are from Parsimonious with permission.^
+^NewLine|25|9|255,255,255^
+^LineEntry|Center|(not in catalog, kept for pre-FreeSO lot compatibility)^
 
 ^NewLine|25|10|180,210,226^
 
