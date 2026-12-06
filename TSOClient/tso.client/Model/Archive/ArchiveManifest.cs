@@ -16,7 +16,9 @@ namespace FSO.Client.Model.Archive
             { "Size", "0" },
             { "Map", "0100" },
             { "ZipLocation", ""},
+            { "ZipSize", "0"},
             { "ZipHash", ""},
+            { "PublicKey", ""},
             { "LocalDir", ""},
             { "Template", "False"},
         };
@@ -32,8 +34,9 @@ namespace FSO.Client.Model.Archive
         public string Size { get; set; }
         public string Map { get; set; }
         public string ZipLocation { get; set; }
-        public string ZipHash { get; set; }
+        public string PublicKey { get; set; }
         public string ZipSize { get; set; }
+        public string ZipHash { get; set; }
         public string LocalDir { get; set; }
         public bool Template { get; set; }
     }

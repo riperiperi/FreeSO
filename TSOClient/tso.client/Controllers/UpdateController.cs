@@ -150,7 +150,7 @@ namespace FSO.Client.Controllers
             return response.channels.FirstOrDefault(x => x.channel == targetVersion.channel && x.publicKey == targetVersion.publicKey);
         }
 
-        private static RSA TryGetCrypto(string publicKey)
+        public static RSA TryGetCrypto(string publicKey)
         {
             try
             {
@@ -164,6 +164,27 @@ namespace FSO.Client.Controllers
             {
                 return null;
             }
+        }
+
+        public static void GenerateSaveManifest(string zipPath, string manifestOutPath, string privateKey)
+        {
+            var info = new FileInfo(zipPath);
+            using var file = File.OpenRead(zipPath);
+            var shaHash = SHA256.HashData(file);
+
+            var crypto = TryGetCrypto(privateKey);
+
+            var saveManifest = new FSOArchiveSaveMetadata()
+            {
+                url = "",
+                size = (int)info.Length,
+                hash = Convert.ToBase64String(shaHash),
+                signature = crypto != null ? Convert.ToBase64String(crypto.SignHash(shaHash, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)) : "",
+            };
+
+            var result = JsonConvert.SerializeObject(saveManifest);
+
+            File.WriteAllText(manifestOutPath, result);
         }
 
         public void PromptUpdate(FSOVersionInfo targetVersion)

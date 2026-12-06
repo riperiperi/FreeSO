@@ -310,3 +310,10 @@ Only use Volcanic on a server when you absolutely need to, for instance if you'r
 
 339 ^Public IP^
 340 ^Joined via discord invite (other people should use the same join link)^
+341 ^Verifying Data^
+342 ^Verifying archive data, please wait...^
+343 ^Hash didn't match expected value - download may be corrupted or tampered. Please try again later.^
+344 ^Size mismatch - download likely incomplete. Please try again later.^
+345 ^Failed to download archive data manifest. Check your internet connection and try again, or contact the provider of the archive data.^
+346 ^Fetching archive data manifest, please wait...^
+347 ^Hash signature mismatch - manifest is invalid. Please contact the provider of the archive data.^

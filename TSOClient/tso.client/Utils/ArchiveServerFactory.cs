@@ -5,7 +5,11 @@ using FSO.Client.UI.Framework;
 using FSO.Client.UI.Panels;
 using FSO.Common;
 using FSO.Common.Utils;
+using FSO.Files.FSO;
+using Newtonsoft.Json;
+using RestSharp;
 using System.IO.Compression;
+using System.Security.Cryptography;
 
 namespace FSO.Client.Utils
 {
@@ -87,8 +91,6 @@ namespace FSO.Client.Utils
                 return false;
             }
 
-            // TODO: validate hash?
-
             return File.Exists(path);
         }
 
@@ -113,14 +115,7 @@ namespace FSO.Client.Utils
 
                     GameThread.SetTimeout(() =>
                     {
-                        try
-                        {
-                            File.Delete(path);
-                        }
-                        catch
-                        {
-                            // Not fatal, just wastes a lot of disk space.
-                        }
+                        TryDelete(path);
                     }, 100);
 
                     Config.ArchiveDataDirectory = extractPath;
@@ -137,11 +132,8 @@ namespace FSO.Client.Utils
             UIScreen.GlobalShowDialog(extractor, true);
         }
 
-        private void RequestDownload(ArchiveManifest manifest, Action<bool> onResult)
+        private void RequestZipManifest(ArchiveManifest manifest, Action<bool> onResult)
         {
-            var basePath = Path.GetDirectoryName(manifest.ActivePath);
-            var downloadPath = Path.Combine(basePath, "archive.zip");
-
             Uri uri;
             try
             {
@@ -154,9 +146,92 @@ namespace FSO.Client.Utils
                 return;
             }
 
-            _ = long.TryParse(manifest.ZipSize, out long zipSize);
-            _ = long.TryParse(manifest.Size, out long size);
+            RSA crypto = UpdateController.TryGetCrypto(manifest.PublicKey);
 
+            var manifestAlert =
+                UIScreen.GlobalShowAlert(new UIAlertOptions
+                {
+                    Title = GameFacade.Strings.GetString("f128", "5"),
+                    Message = GameFacade.Strings.GetString("f128", "346"),
+                    Buttons = []
+                }, true);
+
+            var client = new RestClient();
+            client.GetAsync(new RestRequest(manifest.ZipLocation)).ContinueWith((x) =>
+            {
+                string failReason = "345";
+                if (!x.IsFaulted && !x.IsCanceled && x.Result.IsSuccessStatusCode)
+                {
+                    try
+                    {
+                        var result = JsonConvert.DeserializeObject<FSOArchiveSaveMetadata>(x.Result.Content);
+                        var hash = Convert.FromBase64String(result.hash);
+
+                        if (crypto.VerifyHash(hash, Convert.FromBase64String(result.signature), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))
+                        {
+                            // Looks good, start the download.
+                            GameThread.InUpdate(() =>
+                            {
+                                UIScreen.RemoveDialog(manifestAlert);
+                                RequestZipDownload(manifest, result.url, result.size, result.extractedSize, hash, onResult);
+                            });
+                            return;
+                        }
+                        else
+                        {
+                            failReason = "347";
+                        }
+                    }
+                    catch
+                    {
+                        // Fall through to the false path.
+                    }
+                }
+
+                GameThread.InUpdate(() =>
+                {
+                    UIScreen.RemoveDialog(manifestAlert);
+                    UIScreen.GlobalShowAlert(new UIAlertOptions
+                    {
+                        Title = GameFacade.Strings.GetString("f128", "10"),
+                        Message = GameFacade.Strings.GetString("f128", failReason),
+                        Buttons = UIAlertButton.Ok()
+                    }, true);
+
+                    onResult(false);
+                });
+            });
+        }
+
+        private bool TryDelete(string path)
+        {
+            try
+            {
+                File.Delete(path);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private void RequestZipDownload(ArchiveManifest manifest, string zipUrl, long zipSize, long size, byte[] hash, Action<bool> onResult)
+        {
+            Uri uri;
+            try
+            {
+                uri = new Uri(zipUrl);
+            }
+            catch
+            {
+                // TODO: dialog?
+                onResult(false);
+                return;
+            }
+
+            var basePath = Path.GetDirectoryName(manifest.ActivePath);
+            var downloadPath = Path.Combine(basePath, "archive.zip");
             UIAlert alert = null;
 
             var startDownload = () =>
@@ -164,7 +239,7 @@ namespace FSO.Client.Utils
                 var downloader = new UIWebDownloaderDialog(GameFacade.Strings.GetString("f128", "5"),
                    [
                         new DownloadItem {
-                            Url = manifest.ZipLocation,
+                            Url = zipUrl,
                             DestPath = downloadPath,
                             Name = manifest.Name
                         }
@@ -174,9 +249,74 @@ namespace FSO.Client.Utils
                 {
                     UIScreen.RemoveDialog(downloader);
 
+                    if (zipSize != 0)
+                    {
+                        var info = new FileInfo(downloadPath);
+
+                        if (info.Length != zipSize)
+                        {
+                            // Not valid. Delete the zip.
+                            TryDelete(downloadPath);
+
+                            UIScreen.GlobalShowAlert(new UIAlertOptions
+                            {
+                                Title = GameFacade.Strings.GetString("f128", "10"),
+                                Message = GameFacade.Strings.GetString("f128", "344"),
+                                Buttons = UIAlertButton.Ok()
+                            }, true);
+                            onResult(false);
+                            return;
+                        }
+                    }
+
                     if (success && ZipDataPresent(manifest, out _))
                     {
-                        ExtractArchive(manifest, downloadPath, onResult);
+                        if (hash != null)
+                        {
+                            var verifyAlert =
+                                UIScreen.GlobalShowAlert(new UIAlertOptions
+                                {
+                                    Title = GameFacade.Strings.GetString("f128", "341"),
+                                    Message = GameFacade.Strings.GetString("f128", "342"),
+                                    Buttons = []
+                                }, true);
+
+                            Task.Run(() =>
+                            {
+                                byte[] dlHash;
+                                using (FileStream fileStr = File.OpenRead(downloadPath))
+                                {
+                                    dlHash = SHA256.HashData(fileStr);
+                                }
+
+                                GameThread.InUpdate(() =>
+                                {
+                                    UIScreen.RemoveDialog(verifyAlert);
+
+                                    if (Convert.ToBase64String(hash) != Convert.ToBase64String(dlHash))
+                                    {
+                                        // Not valid. Delete the zip.
+                                        TryDelete(downloadPath);
+
+                                        UIScreen.GlobalShowAlert(new UIAlertOptions
+                                        {
+                                            Title = GameFacade.Strings.GetString("f128", "10"),
+                                            Message = GameFacade.Strings.GetString("f128", "343"),
+                                            Buttons = UIAlertButton.Ok()
+                                        }, true);
+                                        onResult(false);
+                                        return;
+                                    }
+
+                                    ExtractArchive(manifest, downloadPath, onResult);
+                                });
+                            });
+                            return;
+                        }
+                        else
+                        {
+                            ExtractArchive(manifest, downloadPath, onResult);
+                        }
                     }
                     else
                     {
@@ -240,6 +380,26 @@ namespace FSO.Client.Utils
                     });
                 })
             }, true);
+        }
+
+        private void RequestDownload(ArchiveManifest manifest, Action<bool> onResult)
+        {
+            // When PublicKey is present, the ZipLocation actually points to a manifest with a zip url, signed hash and sizes.
+            // This allows the target zip to be swapped out, while still verifying the source is the same.
+
+            if (!string.IsNullOrEmpty(manifest.PublicKey))
+            {
+                RequestZipManifest(manifest, onResult);
+            }
+            else
+            {
+                _ = long.TryParse(manifest.ZipSize, out long zipSize);
+                _ = long.TryParse(manifest.Size, out long size);
+
+                byte[] hash = string.IsNullOrEmpty(manifest.ZipHash) ? null : Convert.FromBase64String(manifest.ZipHash);
+
+                RequestZipDownload(manifest, manifest.ZipLocation, zipSize, size, hash, onResult);
+            }
         }
 
         public void Start(Action<bool> onResult)
