@@ -79,7 +79,7 @@ namespace FSO.Client.Rendering.City
 
                     Action<byte[]> callback = (data) =>
                     {
-                        if (data != null && !result.Dead && !result.Loading)
+                        if (data != null && !result.Dead && !result.Loading && ImageUtils.IsPNG(data))
                         {
                             result.Loading = true;
                             result.LoadTextureAsync(data);

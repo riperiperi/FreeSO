@@ -175,7 +175,7 @@ namespace FSO.Client.UI.Screens
         {
             Api.GetThumbnailAsync(shardId, lotId, (data) =>
             {
-                if (data != null)
+                if (data != null && ImageUtils.IsPNG(data))
                 {
                     GameThread.NextUpdate(x =>
                     {

@@ -375,6 +375,11 @@ namespace FSO.Server.DataService.Providers
                         {
                             throw new SecurityException("Thumbnail is too large");
                         }
+
+                        if (!ImageUtils.IsPNG(dataValue.Data))
+                        {
+                            throw new SecurityException("Thumbnail is not PNG");
+                        }
                         //TODO: needs to be generic data, png, size 288x288
                     }
                     break;

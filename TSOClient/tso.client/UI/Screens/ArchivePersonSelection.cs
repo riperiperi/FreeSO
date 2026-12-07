@@ -423,7 +423,7 @@ namespace FSO.Client.UI.Screens
         {
             Api.GetThumbnailAsync(shardId, lotId, (data) =>
             {
-                if (data != null)
+                if (data != null && ImageUtils.IsPNG(data))
                 {
                     GameThread.NextUpdate(x =>
                     {
@@ -441,15 +441,6 @@ namespace FSO.Client.UI.Screens
                     });
                 }
             });
-        }
-
-        public Texture2D GetLotThumbnail(string shardName, uint lotId)
-        {
-            // TODO: accesses the resource action regulator
-
-            var thumb = TextureUtils.TextureFromFile(GameFacade.GraphicsDevice, GameFacade.GameFilePath("userdata/houses/defaulthouse.bmp"));
-            TextureUtils.ManualTextureMask(ref thumb, new uint[] { 0xFF000000 });
-            return thumb;
         }
 
         /// <summary>
@@ -733,7 +724,7 @@ namespace FSO.Client.UI.Screens
 
             res.GetCityThumbnailAsync(shardID, (data) =>
             {
-                if (data != null)
+                if (data != null && ImageUtils.IsPNG(data))
                 {
                     try
                     {
@@ -769,7 +760,7 @@ namespace FSO.Client.UI.Screens
                         return;
                     }
 
-                    if (data == null)
+                    if (data == null || !ImageUtils.IsPNG(data))
                     {
                         HouseThumb.Texture = DefaultHouseTex();
                     }
