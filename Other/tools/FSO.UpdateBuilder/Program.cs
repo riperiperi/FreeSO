@@ -268,13 +268,13 @@ namespace FSO.UpdateBuilder
                     var commitBranches = branches.Where(branch => branch.Commits.Any(x => x.Id == lastCommit.Id));
 
                     // If the current branch contains the last ref, prefer it. Otherwise just select the first owner of that ref that we find.
-                    var commitBranch = commitBranches.Any(x => x.FriendlyName == activeBranch.FriendlyName) ? activeBranch : commitBranches.First();
+                    var commitBranch = commitBranches.Any(x => x.FriendlyName == activeBranch.FriendlyName) ? activeBranch : commitBranches.FirstOrDefault();
 
                     // If the branches are different, find the latest commit that both share.
                     List<LibGit2Sharp.Commit> newCommits = [];
                     if (commitBranch != activeBranch)
                     {
-                        changelog.AppendLine($"Switched from branch {commitBranch.FriendlyName} to {activeBranch.FriendlyName} - changes in the source branch may have been reverted.");
+                        changelog.AppendLine($"Switched from branch {commitBranch?.FriendlyName ?? "unknown"} to {activeBranch.FriendlyName} - changes in the source branch may have been reverted.");
                         
                         if (lastVersion.Value.Minor == 0)
                         {
@@ -285,7 +285,7 @@ namespace FSO.UpdateBuilder
                             bump = ConventionalCommitsBump.Minor; // Same, but for minor.
                         }
 
-                        var latestShared = activeBranch.Commits.FirstOrDefault(a => commitBranch.Commits.Any(b => a.Id == b.Id));
+                        var latestShared = activeBranch.Commits.FirstOrDefault(a => commitBranch?.Commits.Any(b => a.Id == b.Id) ?? false);
 
                         if (latestShared != null)
                         {
