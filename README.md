@@ -28,8 +28,8 @@ The mode can be enabled via the launch parameter `-3d`. See the blog for more in
 
 Volcanic is an extension of FreeSO that allows users to view, modify and save game objects alongside a live instance of the SimAntics VM. It features a vast array of resource editors for objects - the most prominent being the script editor. It allows for easy creation of new objects, and debugging of existing ones. Volcanic also functions when the FSO engine has loaded TS1 objects and other resources.
 
-![image](https://i.gyazo.com/431b8e3cb1547563bb2d64a380fb76e6.gif)
-![image](https://i.gyazo.com/ba013836812ce97c9b555f72be50b1db.gif)
+![image](./Documentation/media/copter.gif)
+![image](./Documentation/media/debug.gif)
 
 # Contributing
 You can contribute to FreeSO by testing cutting edge features in the latest releases, filing bugs, and joining in the discussion on our forums!
