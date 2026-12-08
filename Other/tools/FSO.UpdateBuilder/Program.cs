@@ -198,7 +198,7 @@ namespace FSO.UpdateBuilder
             string prereleaseSuffix = Environment.GetEnvironmentVariable("FSO_UPDATE_PRERELEASE_SUFFIX") ?? "beta";
             string channelUrl = Environment.GetEnvironmentVariable("FSO_UPDATE_CHANNEL_URL") ?? "";
 
-            string initialVersion = Environment.GetEnvironmentVariable("FSO_UPDATE_INITIAL_VERSION") ?? "v0.1.0";
+            string initialVersion = Environment.GetEnvironmentVariable("FSO_UPDATE_INITIAL_VERSION") ?? "v1.0.0";
             string targetsString = Environment.GetEnvironmentVariable("FSO_UPDATE_TARGETS") ?? "windows";
 
             string publicKey = Environment.GetEnvironmentVariable("FSO_UPDATE_PUBLIC_KEY") ?? "";
