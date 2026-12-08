@@ -13,5 +13,6 @@
         public string autoRemeshChannel { get; set; } = "prod";
         public string? githubToken { get; set; }
         public bool clearCache { get; set; }
+        public string? ignoreBefore { get; set; }
     }
 }

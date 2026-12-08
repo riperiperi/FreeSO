@@ -97,7 +97,7 @@ namespace FSO.UpdateWorker
             return changed;
         }
 
-        public async Task<bool> AddReleases(List<Release> releases)
+        public async Task<bool> AddReleases(List<Release> releases, DateTime? ignoreBefore)
         {
             bool addedAny = false;
 
@@ -105,10 +105,13 @@ namespace FSO.UpdateWorker
             {
                 if (!SeenTags.Contains(release.TagName))
                 {
-                    if (!await AddRelease(release))
+                    if (ignoreBefore == null || release.PublishedAt == null || release.PublishedAt.Value.DateTime >= ignoreBefore)
                     {
-                        // It's not ready yet - try this one again later.
-                        continue;
+                        if (!await AddRelease(release))
+                        {
+                            // It's not ready yet - try this one again later.
+                            continue;
+                        }
                     }
 
                     addedAny = true;

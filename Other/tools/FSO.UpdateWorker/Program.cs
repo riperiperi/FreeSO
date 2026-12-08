@@ -47,13 +47,15 @@ namespace FSO.UpdateWorker
                 cache.LoadCache(config.targetPath);
             }
 
+            DateTime? ignoreBefore = config.ignoreBefore != null ? DateTime.Parse(config.ignoreBefore) : null;
+
             while (true)
             {
                 try
                 {
                     List<Release> releases = [.. await client.Repository.Release.GetAll(authorName, repoName)];
 
-                    bool hasChange = await cache.AddReleases(releases);
+                    bool hasChange = await cache.AddReleases(releases, ignoreBefore);
 
                     var remeshReleases = await client.Repository.Release.GetAll(config.remeshAuthorName, config.remeshRepoName);
 
