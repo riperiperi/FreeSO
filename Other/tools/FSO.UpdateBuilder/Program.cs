@@ -241,7 +241,7 @@ namespace FSO.UpdateBuilder
             // Determine what the last release was for the current channel. (prerelease or otherwise)
 
             var pastReleases = releases.Where(x => x.Prerelease == isPrerelease).OrderByDescending(x => x.CreatedAt);
-            var lastRelease = releases.FirstOrDefault();
+            var lastRelease = pastReleases.FirstOrDefault();
 
             ConventionalCommitsBump bump = ConventionalCommitsBump.Patch;
             var changelog = new StringBuilder();
