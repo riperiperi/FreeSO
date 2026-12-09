@@ -126,6 +126,7 @@ namespace FSO.Client.UI.Archive
                         if (!success)
                         {
                             Visible = true;
+                            controller.SwitchMode(ConnectArchiveMode.Landing);
                         }
                     });
                 }
