@@ -80,7 +80,10 @@ namespace FSO.LotView.Components
         public override void InitBlueprint(Blueprint blueprint)
         {
             InitBlueprintNoGPU(blueprint);
-            InitBlueprintGPU(blueprint);
+            GameThread.InUpdate(() =>
+            {
+                InitBlueprintGPU(blueprint);
+            });
         }
 
         public override void InitDefaultGraphicsMode()
