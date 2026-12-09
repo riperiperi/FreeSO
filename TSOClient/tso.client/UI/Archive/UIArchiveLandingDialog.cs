@@ -109,28 +109,31 @@ namespace FSO.Client.UI.Archive
 
         private void QuickStart(Framework.UIElement button)
         {
-            Visible = false;
-
-            var config = FSOFacade.Controller.GetServerConfig();
-
-            if (config == null)
+            var controller = FindController<ConnectArchiveController>();
+            controller.EnsureDisplayName(() =>
             {
-                var factory = new ArchiveServerFactory(
-                    ArchiveServerFactory.GetQuickStartConfig(),
-                    FindController<ConnectArchiveController>());
+                Visible = false;
+                var config = FSOFacade.Controller.GetServerConfig();
 
-                factory.Start((success) =>
+                if (config == null)
                 {
-                    if (!success)
+                    var factory = new ArchiveServerFactory(
+                        ArchiveServerFactory.GetQuickStartConfig(),
+                        controller);
+
+                    factory.Start((success) =>
                     {
-                        Visible = true;
-                    }
-                });
-            }
-            else
-            {
-                FSOFacade.Controller.ConnectToArchive(ClientArchiveConfiguration.Default.PlayerName, $"127.0.0.1:{config.CityPort}", ConnectArchiveType.SelfHost);
-            }
+                        if (!success)
+                        {
+                            Visible = true;
+                        }
+                    });
+                }
+                else
+                {
+                    FSOFacade.Controller.ConnectToArchive(ClientArchiveConfiguration.Default.PlayerName, $"127.0.0.1:{config.CityPort}", ConnectArchiveType.SelfHost);
+                }
+            });
         }
 
         private void Join(Framework.UIElement button)
@@ -146,7 +149,7 @@ namespace FSO.Client.UI.Archive
         public override void Update(UpdateState state)
         {
             base.Update(state);
-            FindController<ConnectArchiveController>().TickRPC();
+            FindController<ConnectArchiveController>()?.TickRPC();
         }
     }
 }

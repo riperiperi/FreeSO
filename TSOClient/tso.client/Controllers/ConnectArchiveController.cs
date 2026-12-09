@@ -54,7 +54,7 @@ namespace FSO.Client.Controllers
             View.ShowSandboxMode();
         }
 
-        private void EnsureDisplayName(Action action)
+        public void EnsureDisplayName(Action action)
         {
             var clientConfig = ClientArchiveConfiguration.Default;
 
