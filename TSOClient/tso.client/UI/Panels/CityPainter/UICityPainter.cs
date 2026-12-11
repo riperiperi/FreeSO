@@ -403,6 +403,7 @@ namespace FSO.Client.UI.Panels.CityPainter
             else
             {
                 Visible = false;
+                CityThumbnailTimer = ThumbDisplayDuration + ThumbDisplayFade;
                 Terrain.Plugin = null;
             }
         }
@@ -550,7 +551,7 @@ namespace FSO.Client.UI.Panels.CityPainter
         {
             base.Draw(batch);
 
-            if (CityThumbnailTexture != null)
+            if (Visible && CityThumbnailTexture != null)
             {
                 var white = TextureGenerator.GetPxWhite(batch.GraphicsDevice);
 
