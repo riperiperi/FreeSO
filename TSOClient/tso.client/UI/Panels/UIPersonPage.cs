@@ -1039,7 +1039,7 @@ namespace FSO.Client.UI.Panels
             var isIncoming = _RelationshipsTab == UIRelationshipsTab.Incoming;
             var isOptions = _Tab == UIPersonPageTab.Options;
 
-            ModButton.Visible = (screen?.ModerationLevel ?? 0) > 0 && isOptions;
+            ModButton.Visible = (screen?.ModerationLevel ?? 0) > 0 && isOptions && screen.Mode != Regulators.CityConnectionMode.ARCHIVE;
 
             FindHouseButton.Disabled = !hasProperty;
 
