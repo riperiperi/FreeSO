@@ -272,6 +272,8 @@ namespace FSO.Client.UI.Archive
 
         private void FundsInput_OnChange(UIElement element)
         {
+            IsChanged = true;
+
             if (int.TryParse(FundsInput.CurrentText, out int funds) && funds >= 0)
             {
                 Config.InitialFunds = funds;
