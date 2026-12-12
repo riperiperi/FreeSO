@@ -96,13 +96,15 @@ namespace FSO.Server.Servers.City.Handlers
                         {
                             db.Lots.CreateLotServerTicket(ticket);
                         }
-                        catch
+                        catch (Exception e)
                         {
                             session.Write(new FindLotResponse
                             {
                                 Status = Protocol.Electron.Model.FindLotResponseStatus.LOT_TICKET_FAIL,
                                 LotId = packet.LotId
                             });
+
+                            LOG.Error(e);
                             return;
                         }
                     }
