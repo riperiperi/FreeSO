@@ -106,6 +106,12 @@ namespace FSO.Client.UI.Panels
             HistoryDialog.OnSendMessage += SendMessage;
             this.Add(HistoryDialog);
 
+            if (transitionFrom != null)
+            {
+                TextBox.Visible = transitionFrom.ChatPanel.TextBox.Visible;
+                TextBox.CurrentText = transitionFrom.ChatPanel.TextBox.CurrentText;
+            }
+
             PropertyLog = new UIPropertyLog();
             PropertyLog.Position = new Vector2(400, 20);
             PropertyLog.Visible = false;
