@@ -317,3 +317,5 @@ Only use Volcanic on a server when you absolutely need to, for instance if you'r
 345 ^Failed to download archive data manifest. Check your internet connection and try again, or contact the provider of the archive data.^
 346 ^Fetching archive data manifest, please wait...^
 347 ^Hash signature mismatch - manifest is invalid. Please contact the provider of the archive data.^
+
+348 ^Lot Information^

@@ -4,10 +4,38 @@ using FSO.Client.UI.Controls;
 using Microsoft.Xna.Framework;
 using FSO.Client.UI.Archive;
 using FSO.Client.Controllers;
+using System.Diagnostics.CodeAnalysis;
 
 namespace FSO.Client.UI.Panels
 {
     //in matchmaker displays title of city. in lot displays lot name.
+    public struct GameTitle(string title, uint lotId = 0) : IEquatable<GameTitle>
+    {
+        public string Title = title;
+        public uint LotID = lotId;
+
+        public readonly bool Equals(GameTitle other) => Title == other.Title && LotID == other.LotID;
+
+        public override readonly bool Equals([NotNullWhen(true)] object obj)
+        {
+            return obj is GameTitle title && Equals(title);
+        }
+
+        public override readonly int GetHashCode()
+        {
+            return HashCode.Combine(Title, LotID);
+        }
+
+        public static bool operator ==(GameTitle left, GameTitle right)
+        {
+            return left.Equals(right);
+        }
+
+        public static bool operator !=(GameTitle left, GameTitle right)
+        {
+            return !(left == right);
+        }
+    }
 
     public class UIGameTitle : UICachedContainer
     {
@@ -16,7 +44,7 @@ namespace FSO.Client.UI.Panels
         public UIButton CancelButton;
         public UIButton InfoButton;
 
-        private string Title;
+        public GameTitle Title { get; private set; }
         private Tuple<string, Action> OverrideMode;
         private bool ShowInfo;
         private bool InfoOpen;
@@ -58,13 +86,35 @@ namespace FSO.Client.UI.Panels
                 Y = 2,
                 Visible = false
             };
-            InfoButton.OnButtonClick += ShowServerInfo;
+            InfoButton.OnButtonClick += ShowInfoPressed;
             Add(InfoButton);
 
-            SetTitle("Not Blazing Falls");
+            SetTitle(new GameTitle("Not Blazing Falls"));
         }
 
-        private void ShowServerInfo(UIElement button)
+        private void ShowInfoPressed(UIElement button)
+        {
+            if (Title.LotID != 0)
+            {
+                ShowLotInfo();
+            }
+            else
+            {
+                ShowServerInfo();
+            }
+        }
+
+        private void ShowLotInfo()
+        {
+            var controller = GameFacade.Screens.CurrentUIScreen.FindController<CoreGameScreenController>();
+            if (controller != null)
+            {
+                controller.ShowLotPage(Title.LotID);
+                return;
+            }
+        }
+
+        private void ShowServerInfo()
         {
             if (!InfoOpen)
             {
@@ -122,21 +172,22 @@ namespace FSO.Client.UI.Panels
             SetNormalTitle(Title);
         }
 
-        public void SetTitle(string title)
+        public void SetTitle(GameTitle title)
         {
-            ShowInfo = FindController<CoreGameScreenController>()?.Mode == Regulators.CityConnectionMode.ARCHIVE;
+            var controller = FindController<CoreGameScreenController>();
+            ShowInfo = controller?.Mode == Regulators.CityConnectionMode.ARCHIVE || (title.LotID != 0 && controller != null);
             Title = title;
 
             if (OverrideMode == null) SetNormalTitle(Title);
         }
 
-        private void SetNormalTitle(string title)
+        private void SetNormalTitle(GameTitle title)
         {
-            Label.Caption = title;
+            Label.Caption = title.Title;
 
             var style = Label.CaptionStyle;
 
-            var twidth = style.MeasureString(title).X;
+            var twidth = style.MeasureString(title.Title).X;
             var ScreenWidth = GlobalSettings.Default.GraphicsWidth/2;
 
             var width = ShowInfo ? twidth + 28 : twidth;
@@ -153,6 +204,7 @@ namespace FSO.Client.UI.Panels
             if (ShowInfo)
             {
                 InfoButton.X = twidth + 48;
+                InfoButton.Tooltip = title.LotID == 0 ? GameFacade.Strings.GetString("f128", "19") : GameFacade.Strings.GetString("f128", "348");
             }
 
             CancelButton.Visible = false;

@@ -180,7 +180,7 @@ namespace FSO.Client.UI.Screens
             this.Add(ucp);
 
             Title = new UIGameTitle();
-            Title.SetTitle("");
+            Title.SetTitle(new GameTitle(""));
             this.Add(Title);
 
             WindowContainer = new UIContainer();
@@ -205,7 +205,7 @@ namespace FSO.Client.UI.Screens
         public override void GameResized()
         {
             base.GameResized();
-            Title.SetTitle(Title.Label.Caption);
+            Title.SetTitle(Title.Title);
             ucp.Y = ScreenHeight - 210;
             World?.GameResized();
             var oldPanel = ucp.CurrentPanel;
@@ -216,7 +216,7 @@ namespace FSO.Client.UI.Screens
         public void Initialize(string propertyName, bool external)
         {
             DynamicTuning.Global = new DynamicTuning(new DynTuningEntry[0]);
-            Title.SetTitle(propertyName);
+            Title.SetTitle(new GameTitle(propertyName));
             GameFacade.CurrentCityName = propertyName;
             ZoomLevel = 1; //screen always starts at near zoom
 

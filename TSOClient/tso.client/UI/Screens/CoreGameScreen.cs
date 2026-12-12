@@ -159,7 +159,7 @@ namespace FSO.Client.UI.Screens
                     {
                         if (m_ZoomLevel < 4)
                         { //coming from lot view... snap zoom % to 0 or 1
-                            Title.SetTitle(GameFacade.CurrentCityName);
+                            Title.SetTitle(new GameTitle(GameFacade.CurrentCityName));
                             CityRenderer.m_ZoomProgress = 1;
                             if (!ucp.SpecialMusic) HITVM.Get().PlaySoundEvent(UIMusic.Map); //play the city music as well
                             CityRenderer.Visible = true;
@@ -270,7 +270,7 @@ namespace FSO.Client.UI.Screens
             this.Add(gizmo);
 
             Title = new UIGameTitle();
-            Title.SetTitle("");
+            Title.SetTitle(new GameTitle(""));
             this.Add(Title);
             
             this.Add(FSOFacade.MessageController);
@@ -357,7 +357,7 @@ namespace FSO.Client.UI.Screens
             CityFloatingContainer.ScaleX = 1f / Scale.X;
             CityFloatingContainer.ScaleY = 1f / Scale.Y;
             CityRenderer.Camera.ProjectionDirty();
-            Title.SetTitle(Title.Label.Caption);
+            Title.SetTitle(Title.Title);
             ucp.Y = ScreenHeight - 210;
             gizmo.X = ScreenWidth - 430;
             gizmo.Y = ScreenHeight - 230;
@@ -376,7 +376,7 @@ namespace FSO.Client.UI.Screens
             CityFloatingContainer.ScaleX = 1f / Scale.X;
             CityFloatingContainer.ScaleY = 1f / Scale.Y;
 
-            Title.SetTitle(cityName);
+            Title.SetTitle(new GameTitle(cityName));
             GameFacade.CurrentCityName = cityName;
             InitializeMap(terrainController.Realestate);
             InitializeMouse();
@@ -1095,7 +1095,7 @@ namespace FSO.Client.UI.Screens
             FindController<CoreGameScreenController>()?.SwitchLot(lotId, transition);
         }
 
-        private string lastLotTitle = "";
+        private GameTitle lastLotTitle = new GameTitle("");
         private void Vm_OnChatEvent(SimAntics.NetPlay.Model.VMChatEvent evt)
         {
             if (ZoomLevel < 4)
