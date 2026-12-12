@@ -26,9 +26,9 @@ namespace FSO.Server.Database.DA.AvatarClaims
             }
         }
 
-        public void RemoveRemaining(string previousOwner, uint location)
+        public void RemoveRemaining(string previousOwner, string newOwner, uint location)
         {
-            Context.Connection.Query("DELETE FROM fso_avatar_claims WHERE location = @location AND owner = @previous_owner", new { previous_owner = previousOwner, location = location });
+            Context.Connection.Query("UPDATE fso_avatar_claims SET owner = @owner, location = 0 WHERE location = @location AND owner = @previous_owner", new { previous_owner = previousOwner, location = location, owner = newOwner });
         }
 
 

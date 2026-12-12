@@ -354,6 +354,7 @@ namespace FSO.Server.Servers.Lot.Domain
         public LotContainer Container { get; internal set; }
         private Dictionary<uint, IVoltronSession> _Visitors = new Dictionary<uint, IVoltronSession>();
         public IGluonSession CityConnection;
+        private string CityCallSign;
         private IKernel ParentKernel;
         private IKernel Kernel;
 
@@ -615,6 +616,12 @@ namespace FSO.Server.Servers.Lot.Domain
                 session.Write(new FSOVMProtocolMessage(true, "11", "12"));
                 return false; //already on the lot.
             }
+            
+            if (CityCallSign == null)
+            {
+                CityCallSign = session.GetAttribute("cityCallSign") as string;
+            }
+
             lock (_Visitors)
             {
                 if (ShuttingDown || (_Visitors.Count >= ((Context.HighMax)?256:24)))
@@ -789,10 +796,14 @@ namespace FSO.Server.Servers.Lot.Domain
                     LOG.Error(ex, "Unable to inform city of lot " + Context.DbId + " claim release");
                 }
             }
-            //if this lot still has any avatar claims, kill them at least so the user's access to the game isn't limited until server restart.
+            //if this lot still has any avatar claims, return them to the city so the user's access to the game isn't limited until server restart.
             using (var da = DAFactory.Get())
             {
-                da.AvatarClaims.RemoveRemaining(Config.Call_Sign, Context.Id);
+                if (CityCallSign != null)
+                {
+                    da.AvatarClaims.RemoveRemaining(Config.Call_Sign, CityCallSign, Context.Id);
+                }
+
                 da.LotClaims.Delete(Context.ClaimId, Config.Call_Sign);
             }
         }

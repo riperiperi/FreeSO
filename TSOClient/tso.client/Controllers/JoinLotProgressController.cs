@@ -64,6 +64,10 @@ namespace FSO.Client.Controllers
                             errorTitle = GameFacade.Strings.GetString("211", "45");
                             errorBody = GameFacade.Strings.GetString("211", "42");
                             break;
+                        case FindLotResponseStatus.LOT_TICKET_FAIL:
+                            errorTitle = GameFacade.Strings.GetString("211", "45");
+                            errorBody = GameFacade.Strings.GetString("f129", "3");
+                            break;
                         default:
                             break;
                     }

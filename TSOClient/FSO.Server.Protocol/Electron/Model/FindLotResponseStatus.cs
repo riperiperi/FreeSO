@@ -9,6 +9,7 @@
         CLAIM_FAILED,
         NO_CAPACITY,
         NO_ADMIT,
-        UNKNOWN_ERROR
+        UNKNOWN_ERROR,
+        LOT_TICKET_FAIL
     }
 }

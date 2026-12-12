@@ -8,7 +8,6 @@ using FSO.Server.Protocol.Electron.Packets;
 using FSO.Server.Protocol.Gluon.Packets;
 using FSO.Server.Servers.City.Domain;
 using NLog;
-using System;
 
 namespace FSO.Server.Servers.City.Handlers
 {
@@ -93,7 +92,19 @@ namespace FSO.Server.Servers.City.Handlers
                             avatar_claim_owner = Context.Config.Call_Sign
                         };
 
-                        db.Lots.CreateLotServerTicket(ticket);
+                        try
+                        {
+                            db.Lots.CreateLotServerTicket(ticket);
+                        }
+                        catch
+                        {
+                            session.Write(new FindLotResponse
+                            {
+                                Status = Protocol.Electron.Model.FindLotResponseStatus.LOT_TICKET_FAIL,
+                                LotId = packet.LotId
+                            });
+                            return;
+                        }
                     }
 
                     session.Write(new FindLotResponse
@@ -115,6 +126,19 @@ namespace FSO.Server.Servers.City.Handlers
                 }
             } catch (Exception e)
             {
+                try
+                {
+                    session.Write(new FindLotResponse
+                    {
+                        Status = Protocol.Electron.Model.FindLotResponseStatus.UNKNOWN_ERROR,
+                        LotId = packet.LotId
+                    });
+                }
+                catch
+                {
+                    // Sending this can also fail...
+                }
+
                 LOG.Error(e);
             }
         }
