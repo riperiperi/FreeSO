@@ -287,11 +287,11 @@ namespace FSO.Client.UI.Panels
             if (IDEHook.IDE != null) IDEHook.IDE.IDEBreakpointHit(vm, entity);
         }
 
-        public string GetLotTitle()
+        public GameTitle GetLotTitle()
         {
             var title = GameFacade.Strings.TransformLotName(vm.LotName) + " - " + vm.Entities.Count(x => x is VMAvatar && x.PersistID != 0);
             if (IsSpectator) title += " (Spectator)";
-            return title;
+            return new GameTitle(title, vm?.TSOState?.LotID ?? 0);
         }
 
         void vm_OnDialog(FSO.SimAntics.Model.VMDialogInfo info)
