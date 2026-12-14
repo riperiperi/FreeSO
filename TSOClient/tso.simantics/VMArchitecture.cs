@@ -1001,7 +1001,7 @@ namespace FSO.SimAntics
 
                 RoofPitch = RoofPitch,
                 RoofStyle = RoofStyle,
-                IDMap = Context.VM.TS1 ? new VMResourceIDMarshal(Context.VM) : null,
+                IDMap = new VMResourceIDMarshal(Context.VM),
 
                 BuildBuyEnabled = BuildBuyEnabled
             };

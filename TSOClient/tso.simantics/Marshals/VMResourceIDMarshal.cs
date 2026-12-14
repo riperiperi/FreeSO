@@ -78,7 +78,7 @@ namespace FSO.SimAntics.Marshals
                 }
             }
 
-            Roof = content.WorldRoofs.IDToName((int)arch.RoofStyle);
+            if (arch.RoofStyle < content.WorldRoofs.Count) Roof = content.WorldRoofs.IDToName((int)arch.RoofStyle);
         }
 
         public void Apply(VM vm)
@@ -149,12 +149,13 @@ namespace FSO.SimAntics.Marshals
                 }
             }
 
-            arch.RoofStyle = (uint)Content.Content.Get().WorldRoofs.NameToID(Roof);
-            if (arch.RoofStyle == int.MaxValue)
+            var roofID = Content.Content.Get().WorldRoofs.NameToID(Roof);
+            if (roofID < 0)
             {
                 vm.LoadErrors.Add(new VMLoadError(VMLoadErrorCode.MISSING_ROOF, Roof));
-                arch.RoofStyle = 0;
+                roofID = 0;
             }
+            arch.RoofStyle = (uint)roofID;
             arch.SignalAllDirty();
         }
 
