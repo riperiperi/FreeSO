@@ -48,12 +48,12 @@ namespace FSO.Common.Utils
                 {
                     case CacheType.AGGRESSIVE:
                         ReferenceRing = new List<HashSet<object>>();
-                        CheckFreq = 1 * 60;
+                        CheckFreq = 1;
                         for (int i = 0; i < 5; i++) ReferenceRing.Add(new HashSet<object>());
                         break;
                     case CacheType.ACTIVE:
                         ReferenceRing = new List<HashSet<object>>();
-                        CheckFreq = 5 * 60;
+                        CheckFreq = 5;
                         for (int i = 0; i < 3; i++) ReferenceRing.Add(new HashSet<object>());
                         break;
                     case CacheType.PERMANENT:
@@ -80,11 +80,11 @@ namespace FSO.Common.Utils
                     toDereference.Clear();
                     CurRingNum = (CurRingNum + 1) % ReferenceRing.Count;
                 }
-                TicksToNextCheck = CheckFreq;
+                TicksToNextCheck = CheckFreq == int.MaxValue ? CheckFreq : (CheckFreq * FSOEnvironment.RefreshRate);
                 //GC.Collect();
                 if (CurRingNum == 0 && DerefsSinceLastCollect >= DerefThreshold)
                 {
-                    GC.Collect();
+                    GC.Collect(2, GCCollectionMode.Forced, false, false);
                     DerefsSinceLastCollect = 0;
                 }
             }
