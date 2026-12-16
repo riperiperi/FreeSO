@@ -1,10 +1,7 @@
 ﻿using FSO.Content;
 using FSO.LotView.Model;
-using FSO.SimAntics.NetPlay.Model;
-using System.Collections.Generic;
-using System.Linq;
-using System.IO;
 using FSO.SimAntics.Model;
+using FSO.SimAntics.NetPlay.Model;
 
 namespace FSO.SimAntics.Marshals
 {
@@ -30,51 +27,67 @@ namespace FSO.SimAntics.Marshals
             var arch = vm.Context.Architecture;
             var content = Content.Content.Get();
             var floorids = new HashSet<ushort>();
+
+            ushort lastPattern = 0;
             foreach (var level in arch.Floors)
             {
-                foreach (var floor in level) floorids.Add(floor.Pattern);
-            }
-            var wallids = new HashSet<ushort>();
-            foreach (var level in arch.Walls)
-            {
-                foreach (var wall in level)
+                for (int i = 0; i < level.Length; i++)
                 {
-                    //this can get stupid. diagonal walls can also contain floors, obviously.
-                    //styles don't need remapping since they are limited to the base game ones, and custom temp wall styles are restored from objects.
-
-                    if ((wall.Segments & LotView.Model.WallSegments.AnyDiag) > 0)
+                    ref var floor = ref level[i];
+                    ushort pattern = floor.Pattern;
+                    if (pattern != 0 && pattern != lastPattern)
                     {
-                        if (wall.TopLeftPattern != 0) floorids.Add(wall.TopLeftPattern);
-                        if (wall.TopLeftStyle != 0) floorids.Add(wall.TopLeftStyle);
-
-                        if (wall.BottomLeftPattern != 0) wallids.Add(wall.BottomLeftPattern);
-                        if (wall.BottomRightPattern != 0) wallids.Add(wall.BottomRightPattern);
+                        floorids.Add(pattern);
+                        lastPattern = pattern;
                     }
-                    else if ((wall.Segments & LotView.Model.WallSegments.AnyAdj) > 0)
-                    {
-                        if (wall.BottomLeftPattern != 0) wallids.Add(wall.BottomLeftPattern);
-                        if (wall.BottomRightPattern != 0) wallids.Add(wall.BottomRightPattern);
-                        if (wall.TopLeftPattern != 0) wallids.Add(wall.TopLeftPattern);
-                        if (wall.TopRightPattern != 0) wallids.Add(wall.TopRightPattern);
-                    }
-
                 }
             }
 
-            foreach (var x in floorids) {
-                FloorReference fref;
-                if (content.WorldFloors.Entries.TryGetValue(x, out fref) && fref.FileName != "global")
+            var wallids = new HashSet<ushort>();
+            foreach (var level in arch.Walls)
+            {
+                for (int i = 0; i < level.Length; i++)
                 {
-                    FloorNamesByID.Add(x, new string(fref.FileName.ToLowerInvariant().TakeWhile(y => y != '.').ToArray()));
+                    ref var wall = ref level[i];
+                    WallSegments segments = wall.Segments;
+
+                    //this can get stupid. diagonal walls can also contain floors, obviously.
+                    //styles don't need remapping since they are limited to the base game ones, and custom temp wall styles are restored from objects.
+
+                    if (segments != 0)
+                    {
+                        if ((segments & LotView.Model.WallSegments.AnyDiag) != 0)
+                        {
+                            if (wall.TopLeftPattern != 0) floorids.Add(wall.TopLeftPattern);
+                            if (wall.TopLeftStyle != 0) floorids.Add(wall.TopLeftStyle);
+
+                            if (wall.BottomLeftPattern != 0) wallids.Add(wall.BottomLeftPattern);
+                            if (wall.BottomRightPattern != 0) wallids.Add(wall.BottomRightPattern);
+                        }
+                        else if ((segments & LotView.Model.WallSegments.AnyAdj) != 0)
+                        {
+                            if (wall.BottomLeftPattern != 0) wallids.Add(wall.BottomLeftPattern);
+                            if (wall.BottomRightPattern != 0) wallids.Add(wall.BottomRightPattern);
+                            if (wall.TopLeftPattern != 0) wallids.Add(wall.TopLeftPattern);
+                            if (wall.TopRightPattern != 0) wallids.Add(wall.TopRightPattern);
+                        }
+                    }
+                }
+            }
+
+            foreach (var x in floorids)
+            {
+                if (content.WorldFloors.Entries.TryGetValue(x, out FloorReference fref) && fref.FileName != "global")
+                {
+                    FloorNamesByID.Add(x, new string([.. fref.FileName.ToLowerInvariant().TakeWhile(y => y != '.')]));
                 }
             }
 
             foreach (var x in wallids)
             {
-                WallReference wref;
-                if (content.WorldWalls.Entries.TryGetValue(x, out wref) && wref.FileName != "global")
+                if (content.WorldWalls.Entries.TryGetValue(x, out WallReference wref) && wref.FileName != "global")
                 {
-                    WallNamesByID.Add(x, new string(wref.FileName.ToLowerInvariant().TakeWhile(y => y != '.').ToArray()));
+                    WallNamesByID.Add(x, new string([.. wref.FileName.ToLowerInvariant().TakeWhile(y => y != '.')]));
                 }
             }
 
@@ -87,63 +100,85 @@ namespace FSO.SimAntics.Marshals
             var floorMap = BuildDict(FloorNamesByID, Content.Content.Get().WorldFloors.DynamicFloorFromID, vm.LoadErrors, VMLoadErrorCode.MISSING_FLOOR);
 
             var arch = vm.Context.Architecture;
-            foreach (var floors in arch.Floors)
+
+            if (floorMap.Count > 0)
             {
-                for (int i = 0; i < floors.Length; i++)
+                ushort lastFrom = 0;
+                ushort newID = 0;
+
+                foreach (var level in arch.Floors)
                 {
-                    var floor = floors[i];
-                    if (floor.Pattern != 0)
+                    for (int i = 0; i < level.Length; i++)
                     {
-                        ushort newID;
-                        if (floorMap.TryGetValue(floor.Pattern, out newID))
+                        ref var tile = ref level[i];
+                        ushort pattern = tile.Pattern;
+                        if (pattern != 0)
                         {
-                            floors[i].Pattern = newID;
+                            if (lastFrom != pattern)
+                            {
+                                lastFrom = pattern;
+
+                                if (!floorMap.TryGetValue(pattern, out newID))
+                                {
+                                    newID = pattern;
+                                }
+                            }
+
+                            tile.Pattern = newID;
                         }
                     }
                 }
             }
 
-            foreach (var walls in arch.Walls)
+            if (wallMap.Count > 0 || floorMap.Count > 0)
             {
-                for (int i = 0; i < walls.Length; i++)
+                foreach (var level in arch.Walls)
                 {
-                    var wall = walls[i];
-                    ushort newID;
-                    if (wall.BottomLeftPattern != 0)
+                    for (int i = 0; i < level.Length; i++)
                     {
-                        if (wallMap.TryGetValue(wall.BottomLeftPattern, out newID))
-                            walls[i].BottomLeftPattern = newID;
-                    }
-                    if (wall.BottomRightPattern != 0)
-                    {
-                        if (wallMap.TryGetValue(wall.BottomRightPattern, out newID))
-                            walls[i].BottomRightPattern = newID;
-                    }
-                    if ((wall.Segments & WallSegments.AnyDiag) > 0)
-                    {
-                        //diagonally split floors
-                        if (wall.TopLeftPattern != 0)
+                        ref var tile = ref level[i];
+                        WallSegments segments = tile.Segments;
+                        ushort newID;
+
+                        if (segments != 0)
                         {
-                            if (floorMap.TryGetValue(wall.TopLeftPattern, out newID))
-                                walls[i].TopLeftPattern = newID;
-                        }
-                        if (wall.TopLeftStyle != 0)
-                        {
-                            if (floorMap.TryGetValue(wall.TopLeftStyle, out newID))
-                                walls[i].TopLeftStyle = newID;
-                        }
-                    }
-                    else
-                    {
-                        if (wall.TopLeftPattern != 0)
-                        {
-                            if (wallMap.TryGetValue(wall.TopLeftPattern, out newID))
-                                walls[i].TopLeftPattern = newID;
-                        }
-                        if (wall.TopRightPattern != 0)
-                        {
-                            if (wallMap.TryGetValue(wall.TopRightPattern, out newID))
-                                walls[i].TopRightPattern = newID;
+                            if (tile.BottomLeftPattern != 0)
+                            {
+                                if (wallMap.TryGetValue(tile.BottomLeftPattern, out newID))
+                                    tile.BottomLeftPattern = newID;
+                            }
+                            if (tile.BottomRightPattern != 0)
+                            {
+                                if (wallMap.TryGetValue(tile.BottomRightPattern, out newID))
+                                    tile.BottomRightPattern = newID;
+                            }
+                            if ((segments & WallSegments.AnyDiag) > 0)
+                            {
+                                //diagonally split floors
+                                if (tile.TopLeftPattern != 0)
+                                {
+                                    if (floorMap.TryGetValue(tile.TopLeftPattern, out newID))
+                                        tile.TopLeftPattern = newID;
+                                }
+                                if (tile.TopLeftStyle != 0)
+                                {
+                                    if (floorMap.TryGetValue(tile.TopLeftStyle, out newID))
+                                        tile.TopLeftStyle = newID;
+                                }
+                            }
+                            else
+                            {
+                                if (tile.TopLeftPattern != 0)
+                                {
+                                    if (wallMap.TryGetValue(tile.TopLeftPattern, out newID))
+                                        tile.TopLeftPattern = newID;
+                                }
+                                if (tile.TopRightPattern != 0)
+                                {
+                                    if (wallMap.TryGetValue(tile.TopRightPattern, out newID))
+                                        tile.TopRightPattern = newID;
+                                }
+                            }
                         }
                     }
                 }
@@ -167,7 +202,10 @@ namespace FSO.SimAntics.Marshals
                 ushort newID;
                 if (nameToID.TryGetValue(entry.Value, out newID))
                 {
-                    result[entry.Key] = newID;
+                    if (newID != entry.Key)
+                    {
+                        result[entry.Key] = newID;
+                    }
                 } else
                 {
                     errors.Add(new VMLoadError(code, entry.Value));
