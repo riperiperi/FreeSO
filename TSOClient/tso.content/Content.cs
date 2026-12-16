@@ -330,12 +330,14 @@ namespace FSO.Content
 
             var fullPath = dir;
             var files = Directory.GetFiles(fullPath);
+            Array.Sort(files, StringComparer.OrdinalIgnoreCase); // match Windows NTFS order
             foreach (var file in files)
             {
                 fileList.Add(file.Substring(baseDir.Length));
             }
 
             var dirs = Directory.GetDirectories(fullPath);
+            Array.Sort(dirs, StringComparer.OrdinalIgnoreCase);
             foreach (var subDir in dirs)
             {
                 _ScanFiles(subDir, fileList, baseDir);

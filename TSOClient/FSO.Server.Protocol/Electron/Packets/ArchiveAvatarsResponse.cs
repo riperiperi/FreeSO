@@ -25,6 +25,7 @@ namespace FSO.Server.Protocol.Electron.Packets
                 LotId = input.GetUInt32(),
                 Name = input.GetPascalVLCString(),
                 LotName = input.GetPascalVLCString(),
+                Type = input.GetEnum<AvatarAppearanceType>(),
                 Head = input.GetUInt64(),
                 Body = input.GetUInt64(),
             };
@@ -37,6 +38,7 @@ namespace FSO.Server.Protocol.Electron.Packets
             output.PutUInt32(LotId);
             output.PutPascalVLCString(Name);
             output.PutPascalVLCString(LotName);
+            output.PutEnum(Type);
             output.PutUInt64(Head);
             output.PutUInt64(Body);
         }
