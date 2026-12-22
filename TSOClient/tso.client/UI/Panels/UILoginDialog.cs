@@ -9,11 +9,13 @@ namespace FSO.Client.UI.Panels
     {
         private UITextEdit m_TxtAccName, m_TxtPass;
         private Action Login;
+        private Action Register;
 
-        public UILoginDialog(Action login)
+        public UILoginDialog(Action login, Action register)
             : base(UIDialogStyle.Standard, true)
         {
             this.Login = login;
+            this.Register = register;
             this.Caption = GameFacade.Strings.GetString("UIText", "209", "1");
 
             SetSize(350, 225);
@@ -39,12 +41,24 @@ namespace FSO.Client.UI.Panels
             m_TxtPass.OnEnterPress += new KeyPressDelegate(loginBtn_OnButtonClick);
             this.Add(m_TxtPass);
 
+            /** Register button **/
+            var registerBtn = new UIButton
+            {
+                X = 21,
+                Y = 170,
+                Width = 96,
+                ID = "RegisterButton",
+                Caption = GameFacade.Strings.GetString("f134", "1")
+            };
+            this.Add(registerBtn);
+            registerBtn.OnButtonClick += new ButtonClickDelegate(registerBtn_OnButtonClick);
+
             /** Login button **/
             var loginBtn = new UIButton
             {
-                X = 116,
+                X = 127,
                 Y = 170,
-                Width = 100,
+                Width = 96,
                 ID = "LoginButton",
                 Caption = GameFacade.Strings.GetString("UIText", "209", "2")
             };
@@ -53,9 +67,9 @@ namespace FSO.Client.UI.Panels
 
             var exitBtn = new UIButton
             {
-                X = 226,
+                X = 233,
                 Y = 170,
-                Width = 100,
+                Width = 96,
                 ID = "ExitButton",
                 Caption = GameFacade.Strings.GetString("UIText", "209", "3")
             };
@@ -138,6 +152,11 @@ namespace FSO.Client.UI.Panels
         {
             Login();
             //FSOFacade.Controller.ShowPersonSelection();
+        }
+
+        void registerBtn_OnButtonClick(UIElement button)
+        {
+            Register();
         }
 
         void exitBtn_OnButtonClick(UIElement button)
