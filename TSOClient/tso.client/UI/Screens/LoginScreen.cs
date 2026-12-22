@@ -70,7 +70,7 @@ namespace FSO.Client.UI.Screens
             this.Add(LoginProgress);
 
             /** Login dialog **/
-            LoginDialog = new UILoginDialog(Login);
+            LoginDialog = new UILoginDialog(Login, Register);
             LoginDialog.Opacity = 0.9f;
             //Center
             LoginDialog.X = (ScreenWidth - LoginDialog.Width) / 2;
@@ -261,6 +261,21 @@ namespace FSO.Client.UI.Screens
                 Version = "2.5",
                 ClientID = GetUID()
             });
+        }
+
+        /// <summary>
+        /// Called by register button click in UILoginDialog
+        /// </summary>
+        public void Register()
+        {
+            //register on the same server that we would log in to
+            var auth = FSOFacade.Kernel.Get<AuthClient>();
+            GlobalShowDialog(new UIRegisterDialog(auth.BaseUrl, (username) =>
+            {
+                LoginDialog.Username = username;
+                LoginDialog.ClearPassword();
+                if (!FSOEnvironment.SoftwareKeyboard) LoginDialog.FocusPassword();
+            }), true);
         }
 
         private string GetUID()

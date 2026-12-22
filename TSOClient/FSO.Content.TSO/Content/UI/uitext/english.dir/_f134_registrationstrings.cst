@@ -1,0 +1,31 @@
+1 ^Register^
+2 ^Create an Account^
+3 ^Username:^
+4 ^Email Address:^
+5 ^Password:^
+6 ^Confirm Password:^
+7 ^Registration Key (if required by the server):^
+8 ^Cancel^
+9 ^Creating your account...^
+10 ^Account Created^
+11 ^Your account "%s" has been created! You can now log in.^
+12 ^Verify Email^
+13 ^A verification code has been sent to %s. Please enter it below to finish creating your account.^
+14 ^A verification code was already sent to %s. Please enter it below to finish creating your account.^
+15 ^Enter this code in the FreeSO client: %token%^
+
+20 ^Your username must be at least 3 characters long.^
+21 ^Your username cannot be longer than 24 characters.^
+22 ^Your username can only contain letters, numbers and underscores, and cannot start with an underscore.^
+23 ^Please enter a password.^
+24 ^Your passwords do not match.^
+25 ^Please enter a valid email address.^
+26 ^The registration key is incorrect.^
+27 ^You are not allowed to register on this server.^
+28 ^You registered an account very recently. Please wait a minute and try again.^
+29 ^That username is already taken.^
+30 ^That email address is already in use.^
+31 ^The verification code is incorrect or has expired.^
+32 ^The server was unable to send a verification email. Please try again later.^
+33 ^Could not connect to the registration server. Please try again later.^
+34 ^Registration failed. (%s)^

@@ -1,6 +1,7 @@
 ﻿using FSO.Common.Utils;
 using FSO.Server.Clients.Framework;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using RestSharp;
 
 namespace FSO.Server.Clients
@@ -302,6 +303,84 @@ namespace FSO.Server.Clients
             {
                 return null;
             }
+        }
+
+        /// <summary>
+        /// Creates a new user. Fails with "missing_confirmation_token" if the server requires email verification,
+        /// in which case RequestRegistrationToken and RegisterWithToken should be used instead.
+        /// </summary>
+        public Task Register(string username, string email, string password, string key, Action<ApiRegistrationResult> callback)
+        {
+            var request = new RestRequest("userapi/registration", Method.Post)
+                .AddParameter("username", username)
+                .AddParameter("email", email)
+                .AddParameter("password", password)
+                .AddParameter("key", key);
+
+            return ExecuteRegistration(request, callback);
+        }
+
+        /// <summary>
+        /// Asks the server to email a registration token to the given address.
+        /// </summary>
+        /// <param name="confirmationUrl">Included in the email, with %token% replaced by the token.</param>
+        public Task RequestRegistrationToken(string email, string confirmationUrl, Action<ApiRegistrationResult> callback)
+        {
+            var request = new RestRequest("userapi/registration/request", Method.Post)
+                .AddParameter("email", email)
+                .AddParameter("confirmation_url", confirmationUrl);
+
+            return ExecuteRegistration(request, callback);
+        }
+
+        /// <summary>
+        /// Creates a new user, using a token that was emailed to them.
+        /// </summary>
+        public Task RegisterWithToken(string username, string password, string key, string token, Action<ApiRegistrationResult> callback)
+        {
+            var request = new RestRequest("userapi/registration/confirm", Method.Post)
+                .AddParameter("username", username)
+                .AddParameter("password", password)
+                .AddParameter("key", key)
+                .AddParameter("token", token);
+
+            return ExecuteRegistration(request, callback);
+        }
+
+        private async Task ExecuteRegistration(RestRequest request, Action<ApiRegistrationResult> callback)
+        {
+            string error;
+            request.Timeout = TimeSpan.FromSeconds(30);
+
+            try
+            {
+                var response = await Client().ExecuteAsync(request);
+
+                error = response.StatusCode == System.Net.HttpStatusCode.OK
+                    ? GetRegistrationError(JObject.Parse(response.Content))
+                    : ApiRegistrationResult.ConnectionFailed;
+            }
+            catch
+            {
+                error = ApiRegistrationResult.ConnectionFailed;
+            }
+
+            GameThread.NextUpdate(_ => callback(new ApiRegistrationResult(error)));
+        }
+
+        /// <summary>
+        /// The registration api always responds with 200 OK. Failures have an "error" (and usually a description),
+        /// token requests have a "status", and a created user is returned directly.
+        /// </summary>
+        private static string GetRegistrationError(JObject response)
+        {
+            var error = (string)response["error"];
+            if (error != null) return (string)response["error_description"] ?? error;
+
+            var status = (string)response["status"];
+            if (status != null) return status == "success" ? null : status;
+
+            return response["user_id"] != null ? null : ApiRegistrationResult.ConnectionFailed;
         }
 
         public void Dispose()
